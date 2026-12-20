@@ -152,7 +152,7 @@ variable "security_groups" {
 
 variable "access_log" {
   description = <<EOF
-  (Optional) A configuration for the access logs for the load balancer. Access logs deliver detailed logs of all requests made to your Elastic Load Balancer. `access_log` as defined below.
+  (Optional) A configuration for the access logs for the load balancer. Access logs are generated on a best-effort basis for TLS requests on TLS listeners only. TCP listeners do not generate access logs. For auditing, supplement access logs with application logs. `access_log` as defined below.
     (Optional) `enabled` - Indicates whether to enable access logs. Defaults to `false`.
     (Optional) `s3_bucket` - A configuration of the S3 Bucket for access logs. `s3_bucket` as defined below.
       (Required) `name` - The name of the S3 bucket used to store the access logs.
