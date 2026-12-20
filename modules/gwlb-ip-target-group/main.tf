@@ -21,10 +21,7 @@ data "aws_vpc" "this" {
 }
 
 locals {
-  vpc_cidrs = {
-    ipv4 = data.aws_vpc.this.cidr_block_associations[*].cidr_block
-    ipv6 = compact([data.aws_vpc.this.ipv6_cidr_block])
-  }
+  vpc_cidrs = data.aws_vpc.this.cidr_block_associations[*].cidr_block
 
   port = 6081
   targets = [
@@ -34,7 +31,7 @@ locals {
 
       # INFO: Targets outside the VPC must be registered with `availability_zone = "all"`.
       az = anytrue([
-        for cidr in local.vpc_cidrs[strcontains(target.ip_address, ":") ? "ipv6" : "ipv4"] :
+        for cidr in local.vpc_cidrs :
         cidrhost(cidr, 0) == cidrhost("${target.ip_address}/${split("/", cidr)[1]}", 0)
       ]) ? null : "all"
     }

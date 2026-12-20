@@ -25,13 +25,20 @@ variable "vpc_id" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
+    (Required) `ip_address` - Specify IPv4 addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. The Gateway Load Balancer encapsulates both IPv4 and IPv6 traffic in GENEVE over IPv4 before forwarding it to the appliance.
   EOF
   type = set(object({
     ip_address = string
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for target in var.targets : can(cidrnetmask("${target.ip_address}/32"))
+    ])
+    error_message = "Each target's `ip_address` must be an IPv4 address, even when the Gateway Load Balancer handles IPv6 traffic."
+  }
 }
 
 variable "deregistration_delay" {
