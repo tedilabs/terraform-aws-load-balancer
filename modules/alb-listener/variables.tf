@@ -297,6 +297,7 @@ variable "rules" {
       (Required) `values` for `PATH` - A list of path patterns to match against the request URL. Maximum size of each pattern is 128 characters. Comparison is case sensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied. Path pattern is compared only to the path of the URL, not to its query string. To compare against the query string, use a `QUERY` condition.
       (Required) `values` for `QUERY` - A list of query string pairs to match. Each query string pair consists of `key` and `value`. Maximum size of each string is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, escape the character with a backslash (\). Only one pair needs to match for the condition to be satisfied.
       (Required) `values` for `SOURCE_IP` - A list of source IP CIDR notations to match. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. Condition is satisfied if the source IP address of the request matches one of the CIDR blocks. Condition is not satisfied by the addresses in the `X-Forwarded-For` header, use `HTTP_HEADER` condition instead.
+    (Optional) `authentication` - The authentication action to perform before the routing action. Only supported if `protocol` is `HTTPS`. Specify one of `authenticate_cognito`, `authenticate_oidc` and `jwt_validation` as defined in `default_authentication`.
     (Required) `action_type` - The type of the routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
     (Optional) `action_parameters` - Same with `default_action_parameters`.
     (Optional) `transforms` - A list of request transforms to apply on the rule's forwarded request. Each transform is applied in order. Each item of `transforms` block as defined below.
@@ -333,6 +334,19 @@ variable "rules" {
       ])
     ])
     error_message = "Not valid parameters for `rules`."
+  }
+
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      try(rule.authentication, null) == null ? true : (
+        var.protocol == "HTTPS" && length([
+          for action in ["authenticate_cognito", "authenticate_oidc", "jwt_validation"] : action
+          if try(rule.authentication[action], null) != null
+        ]) == 1
+      )
+    ])
+    error_message = "Specify exactly one authentication action per protected rule on an HTTPS listener."
   }
 }
 

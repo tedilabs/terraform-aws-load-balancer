@@ -136,11 +136,16 @@ locals {
     rule.priority => {
       conditions = rule.conditions
       action = {
+        authentication_type = (try(rule.authentication, null) == null ? null :
+          try(rule.authentication.authenticate_cognito, null) != null ? "AUTHENTICATE_COGNITO" :
+          try(rule.authentication.authenticate_oidc, null) != null ? "AUTHENTICATE_OIDC" :
+          "JWT_VALIDATION"
+        )
         type           = rule.action_type
         parameters     = rule.action_parameters
-        forward        = try(aws_lb_listener_rule.this[rule.priority].action[0].forward[0], null)
-        fixed_response = try(aws_lb_listener_rule.this[rule.priority].action[0].fixed_response[0], null)
-        redirect       = try(aws_lb_listener_rule.this[rule.priority].action[0].redirect[0], null)
+        forward        = try(element(aws_lb_listener_rule.this[rule.priority].action, -1).forward[0], null)
+        fixed_response = try(element(aws_lb_listener_rule.this[rule.priority].action, -1).fixed_response[0], null)
+        redirect       = try(element(aws_lb_listener_rule.this[rule.priority].action, -1).redirect[0], null)
       }
       transforms = try(rule.transforms, [])
     }
@@ -154,7 +159,8 @@ output "rules" {
     priority => {
       conditions = rule.conditions
       action = {
-        type = rule.action.type
+        authentication_type = rule.action.authentication_type
+        type                = rule.action.type
         forward = (rule.action.type == "FORWARD"
           ? {
             target_group = {
