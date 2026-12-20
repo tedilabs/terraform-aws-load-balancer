@@ -210,6 +210,7 @@ variable "listeners" {
       (Required) `target_group` - The ARN of the target group to which to route traffic.
       (Optional) `weight` - The weight of the target group. Valid values are `0` to `999`. Defaults to `1`.
     (Optional) `stickiness_duration` - The duration, in seconds, to route requests from the same client to the same target group. Only supported if `targets` is configured and `protocol` is not `TLS`. Valid values are `0` to `604800`. Defaults to `0` to disable stickiness.
+    (Optional) `tcp_idle_timeout` - The number of seconds before the listener determines that the TCP connection is idle and closes it. Only supported if `protocol` is `TCP`. Valid values are `60` to `6000`. Defaults to `350`.
     (Optional) `tls` - The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
       (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
       (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
@@ -217,9 +218,10 @@ variable "listeners" {
       (Optional) `alpn_policy` - The policy of the Application-Layer Protocol Negotiation (ALPN) to select. ALPN is a TLS extension that includes the protocol negotiation within the exchange of hello messages. Can be set if `protocol` is `TLS`. Valid values are `HTTP1Only`, `HTTP2Only`, `HTTP2Optional`, `HTTP2Preferred`, and `None`. Defaults to `None`.
   EOF
   type = list(object({
-    port         = number
-    protocol     = string
-    target_group = optional(string)
+    port             = number
+    protocol         = string
+    tcp_idle_timeout = optional(number)
+    target_group     = optional(string)
     targets = optional(list(object({
       target_group = string
       weight       = optional(number, 1)
@@ -234,6 +236,14 @@ variable "listeners" {
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for listener in var.listeners :
+      listener.tcp_idle_timeout == null || listener.protocol == "TCP"
+    ])
+    error_message = "`tcp_idle_timeout` is only supported for TCP listeners."
+  }
 
   validation {
     condition = alltrue([

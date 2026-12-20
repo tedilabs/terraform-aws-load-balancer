@@ -170,8 +170,9 @@ module "listener" {
 
   load_balancer = aws_lb.this.arn
 
-  port     = each.key
-  protocol = each.value.protocol
+  port             = each.key
+  tcp_idle_timeout = each.value.tcp_idle_timeout
+  protocol         = each.value.protocol
 
   ## TLS
   tls = {
