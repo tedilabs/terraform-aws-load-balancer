@@ -43,10 +43,10 @@ module "alb" {
     {
       port                = 80
       protocol            = "HTTP"
-      default_action_type = "REDIRECT_301"
+      default_action_type = "FIXED_RESPONSE"
       default_action_parameters = {
-        protocol = "HTTPS"
-        port     = 443
+        status_code = 404
+        data        = "Not Found"
       }
       rules = [
         {
@@ -68,18 +68,6 @@ module "alb" {
         }
       ]
     },
-    # {
-    #   port         = 443
-    #   protocol     = "HTTPS"
-    #   default_action_type = "FIXED_RESPONSE"
-    #   default_action_parameters = {
-    #     content_type = "application/json"
-    #     status_code  = 404
-    #     data         = <<EOF
-    #     {"status":"fail","metadata":{"statusCode":"404","code":"UNKNOWN_ENDPOINT","description":"The requested endpoint does not exist."}}
-    #     EOF
-    #   }
-    # },
   ]
 
   ## Access Log

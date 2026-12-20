@@ -62,8 +62,8 @@ module "alb" {
       protocol            = "HTTP"
       default_action_type = "REDIRECT_301"
       default_action_parameters = {
-        protocol = "HTTPS"
-        port     = 443
+        protocol = "HTTP"
+        port     = 8080
       }
     },
     {
