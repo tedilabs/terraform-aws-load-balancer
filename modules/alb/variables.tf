@@ -209,15 +209,22 @@ variable "http2_enabled" {
 variable "waf" {
   description = <<EOF
   (Optional) The WAF configuration for the load balancer. `waf` as defined below.
-    (Optional) `web_acl` - The ARN of the regional WAFv2 Web ACL to associate with the load balancer. The Web ACL must be in the same region as the load balancer. If omitted, no association is managed.
+    (Optional) `association_enabled` - Whether to associate a Web ACL with the load balancer. Defaults to `true` if `web_acl` is provided. Set to `true` when the ARN is not known until apply.
+    (Optional) `web_acl` - The ARN of the regional WAFv2 Web ACL to associate with the load balancer. The Web ACL must be in the same region as the load balancer. Required if `association_enabled` is `true`.
     (Optional) `fail_open_enabled` - Whether to allow the load balancer to route requests to targets if it is unable to forward the request to AWS WAF. Defaults to `false`.
   EOF
   type = object({
-    web_acl           = optional(string)
-    fail_open_enabled = optional(bool, false)
+    association_enabled = optional(bool)
+    web_acl             = optional(string)
+    fail_open_enabled   = optional(bool, false)
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition     = var.waf.association_enabled != true || try(trimspace(var.waf.web_acl) != "", false)
+    error_message = "`waf.web_acl` is required when `waf.association_enabled` is `true`."
+  }
 }
 
 variable "idle_timeout" {
