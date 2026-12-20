@@ -18,6 +18,7 @@ locals {
   port = 6081
   targets = [
     for target in var.targets : {
+      key      = target.key
       instance = target.instance
       port     = local.port
     }
@@ -133,13 +134,13 @@ resource "aws_lb_target_group" "this" {
 resource "aws_lb_target_group_attachment" "this" {
   for_each = {
     for target in local.targets :
-    target.instance => target
+    (target.key != null ? target.key : target.instance) => target
   }
 
   region = var.region
 
   target_group_arn = aws_lb_target_group.this.arn
 
-  target_id = each.key
+  target_id = each.value.instance
   port      = each.value.port
 }

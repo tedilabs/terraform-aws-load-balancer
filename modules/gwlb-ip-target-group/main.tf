@@ -26,6 +26,7 @@ locals {
   port = 6081
   targets = [
     for target in var.targets : {
+      key        = target.key
       ip_address = target.ip_address
       port       = local.port
 
@@ -147,14 +148,14 @@ resource "aws_lb_target_group" "this" {
 resource "aws_lb_target_group_attachment" "this" {
   for_each = {
     for target in local.targets :
-    target.ip_address => target
+    (target.key != null ? target.key : target.ip_address) => target
   }
 
   region = var.region
 
   target_group_arn = aws_lb_target_group.this.arn
 
-  target_id         = each.key
+  target_id         = each.value.ip_address
   port              = each.value.port
   availability_zone = each.value.az
 }

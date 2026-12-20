@@ -142,13 +142,13 @@ resource "aws_lb_target_group" "this" {
 resource "aws_lb_target_group_attachment" "this" {
   for_each = {
     for target in var.targets :
-    target.instance => target
+    (target.key != null ? target.key : target.instance) => target
   }
 
   region = var.region
 
   target_group_arn = aws_lb_target_group.this.arn
 
-  target_id = each.key
+  target_id = each.value.instance
   port      = try(each.value.port, var.port)
 }
