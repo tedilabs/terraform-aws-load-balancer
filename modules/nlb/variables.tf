@@ -77,7 +77,7 @@ variable "default_security_group" {
       (Optional) `prefix_lists` - The prefix list IDs to allow.
       (Optional) `security_groups` - The source security group IDs to allow.
       (Optional) `self` - Whether the security group itself will be added as a source to this ingress rule.
-    (Optional) `egress_rules` - A list of egress rules in a security group. Defaults to `[{ id = "default", protocol = -1, from_port = 1, to_port=65535, ipv4_cidrs = ["0.0.0.0/0"] }]`. Each block of `egress_rules` as defined below.
+    (Optional) `egress_rules` - A list of egress rules for the default security group. By default, all outbound IPv4 traffic is allowed to `0.0.0.0/0`. For IPv6 targets, allow the target and health check ports to the target IPv6 CIDRs. Specifying this list replaces the default rule. Each block of `egress_rules` as defined below.
       (Required) `id` - The ID of the egress rule. This value is only used internally within Terraform code.
       (Optional) `description` - The description of the rule. Defaults to `Managed by Terraform.`.
       (Required) `protocol` - The protocol to match. If `protocol` is `-1`, the rule allows all protocols and ports. Omit `from_port` and `to_port`; explicitly supplied port values are ignored for this protocol.
@@ -127,7 +127,7 @@ variable "default_security_group" {
       })),
       [{
         id          = "default"
-        description = "Allow all outbound traffic."
+        description = "Allow all outbound IPv4 traffic."
         protocol    = "-1"
         from_port   = 1
         to_port     = 65535
