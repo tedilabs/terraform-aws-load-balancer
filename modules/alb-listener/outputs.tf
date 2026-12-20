@@ -43,19 +43,23 @@ output "tls" {
   )
 }
 
+locals {
+  mtls_mode = local.tls_enabled ? upper(aws_lb_listener.this.mutual_authentication[0].mode) : "OFF"
+}
+
 output "mtls" {
   description = "The mTLS configurations of the listener."
   value = {
-    mode = var.mtls.mode
-    trust_store = (var.mtls.mode == "VERIFY"
+    mode = local.mtls_mode
+    trust_store = (local.mtls_mode == "VERIFY"
       ? aws_lb_listener.this.mutual_authentication[0].trust_store_arn
       : null
     )
-    ignore_client_certificate_expiry = (var.mtls.mode == "VERIFY"
+    ignore_client_certificate_expiry = (local.mtls_mode == "VERIFY"
       ? aws_lb_listener.this.mutual_authentication[0].ignore_client_certificate_expiry
       : null
     )
-    advertise_trust_store_ca_names = (var.mtls.mode == "VERIFY"
+    advertise_trust_store_ca_names = (local.mtls_mode == "VERIFY"
       ? aws_lb_listener.this.mutual_authentication[0].advertise_trust_store_ca_names
       : null
     )

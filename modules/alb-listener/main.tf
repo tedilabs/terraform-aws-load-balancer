@@ -47,7 +47,7 @@ resource "aws_lb_listener" "this" {
   ssl_policy      = local.tls_enabled ? var.tls.security_policy : null
 
   dynamic "mutual_authentication" {
-    for_each = var.mtls.mode != "OFF" ? [var.mtls] : []
+    for_each = local.tls_enabled ? [var.mtls] : []
     iterator = mtls
 
     content {
