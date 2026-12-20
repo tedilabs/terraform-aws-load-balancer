@@ -90,8 +90,8 @@ resource "aws_lb_listener" "this" {
 
 
   ## Attributes
-  tcp_idle_timeout_seconds = (contains(["TCP", "TCP_UDP"], var.protocol)
-    ? var.tcp_idle_timeout
+  tcp_idle_timeout_seconds = (var.protocol == "TCP"
+    ? coalesce(var.tcp_idle_timeout, 350)
     : null
   )
 

@@ -78,8 +78,8 @@ output "default_action" {
 }
 
 output "tcp_idle_timeout" {
-  description = "The number of seconds before the listener determines that the TCP connection is idle and closes it."
-  value       = aws_lb_listener.this.tcp_idle_timeout_seconds
+  description = "The number of seconds before the listener determines that the TCP connection is idle and closes it. Returns `null` unless the listener protocol is `TCP`."
+  value       = var.protocol == "TCP" ? aws_lb_listener.this.tcp_idle_timeout_seconds : null
 }
 
 output "resource_group" {
