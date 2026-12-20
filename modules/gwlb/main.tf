@@ -71,7 +71,6 @@ locals {
 # - `enforce_security_group_inbound_rules_on_private_link_traffic`
 # - `idle_timeout`
 # - `internal`
-# - `ip_address_type`
 # - `preserve_host_header`
 # - `security_groups`
 # - `subnets`
@@ -82,6 +81,7 @@ resource "aws_lb" "this" {
   name = var.name
 
   load_balancer_type = lower(local.load_balancer_type)
+  ip_address_type    = lower(var.ip_address_type)
 
   dynamic "subnet_mapping" {
     for_each = local.enabled_network_mapping

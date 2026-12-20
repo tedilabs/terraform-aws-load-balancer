@@ -28,6 +28,11 @@ output "type" {
   value       = local.load_balancer_type
 }
 
+output "ip_address_type" {
+  description = "The type of IP addresses used by the subnets for your load balancer."
+  value       = upper(aws_lb.this.ip_address_type)
+}
+
 output "availability_zone_ids" {
   description = "A list of the Availability Zone IDs which are used by the load balancer."
   value       = local.availability_zone_ids
