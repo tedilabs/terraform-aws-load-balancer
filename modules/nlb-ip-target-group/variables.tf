@@ -48,7 +48,7 @@ variable "port" {
 }
 
 variable "protocol" {
-  description = "(Required) The protocol to use for routing traffic to the targets. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. For `UDP` or `TCP_UDP` on a dual-stack load balancer, set the target group's `ip_address_type` to `IPV6` and enable IPv6 source NAT prefixes on the load balancer. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled."
+  description = "(Required) The protocol to use for routing traffic to the targets. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require `ip_address_type` to be `IPV6` and IPv6 source NAT prefixes to be enabled on the load balancer. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled."
   type        = string
   nullable    = false
 
