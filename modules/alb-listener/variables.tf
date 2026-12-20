@@ -33,16 +33,29 @@ variable "tls" {
   description = <<EOF
   (Optional) The configuration for TLS listener of the load balancer. Required if `protocol` is `HTTPS`. `tls` block as defined below.
     (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
-    (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
+    (Optional) `additional_certificates` - A set of additional certificate ARNs known at plan time. Existing attachments remain keyed by ARN.
+    (Optional) `additional_certificates_by_key` - A map of additional certificate ARNs keyed by a stable name known at plan time. Use this map for certificates created in the same plan. Each ARN must be unique across both inputs.
     (Optional) `security_policy` - The name of security policy for a Secure Socket Layer (SSL) negotiation configuration. This is used to negotiate SSL connections with clients. Required if protocol is `HTTPS`. Defaults to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` security policy.
   EOF
   type = object({
-    certificate             = optional(string)
-    additional_certificates = optional(set(string), [])
-    security_policy         = optional(string, "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09")
+    certificate                    = optional(string)
+    additional_certificates        = optional(set(string), [])
+    additional_certificates_by_key = optional(map(string), {})
+    security_policy                = optional(string, "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09")
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition     = length(setintersection(var.tls.additional_certificates, keys(var.tls.additional_certificates_by_key))) == 0
+    error_message = "Keys in `tls.additional_certificates_by_key` must not conflict with ARNs in `tls.additional_certificates`."
+  }
+  validation {
+    condition = length(distinct(concat(
+      tolist(var.tls.additional_certificates), values(var.tls.additional_certificates_by_key)
+    ))) == length(var.tls.additional_certificates) + length(var.tls.additional_certificates_by_key)
+    error_message = "Each additional certificate ARN must appear only once across both certificate inputs."
+  }
 }
 
 variable "mtls" {

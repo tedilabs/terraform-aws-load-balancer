@@ -417,10 +417,13 @@ resource "aws_lb_listener_rule" "this" {
 ###################################################
 
 resource "aws_lb_listener_certificate" "this" {
-  for_each = toset(local.tls_enabled ? var.tls.additional_certificates : [])
+  for_each = local.tls_enabled ? merge(
+    { for arn in var.tls.additional_certificates : arn => arn },
+    var.tls.additional_certificates_by_key,
+  ) : {}
 
   region = var.region
 
   listener_arn    = aws_lb_listener.this.arn
-  certificate_arn = each.key
+  certificate_arn = each.value
 }

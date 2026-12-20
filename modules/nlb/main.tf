@@ -175,10 +175,11 @@ module "listener" {
 
   ## TLS
   tls = {
-    certificate             = each.value.tls.certificate
-    additional_certificates = each.value.tls.additional_certificates
-    security_policy         = each.value.tls.security_policy
-    alpn_policy             = each.value.tls.alpn_policy
+    certificate                    = each.value.tls.certificate
+    additional_certificates        = each.value.tls.additional_certificates
+    additional_certificates_by_key = each.value.tls.additional_certificates_by_key
+    security_policy                = each.value.tls.security_policy
+    alpn_policy                    = each.value.tls.alpn_policy
   }
 
   ## Actions
