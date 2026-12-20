@@ -25,7 +25,7 @@ variable "vpc_id" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Required) `ip_address` - The appliance's IPv4 address. Use an address from a subnet in the target group's VPC, an RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, or 192.168.0.0/16), or the RFC 6598 range (100.64.0.0/10). Publicly routable addresses are unsupported. A dualstack Gateway Load Balancer delivers both IPv4 and IPv6 client traffic to the appliance using GENEVE over IPv4.
+    (Required) `ip_address` - Specify IPv4 addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. The Gateway Load Balancer encapsulates both IPv4 and IPv6 traffic in GENEVE over IPv4 before forwarding it to the appliance.
   EOF
   type = set(object({
     ip_address = string
