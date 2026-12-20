@@ -6,6 +6,25 @@ This module creates following resources.
 - `aws_lb_listener_certificate` (optional)
 - `aws_lb_listener_rule` (optional)
 
+## Planning listener rules
+
+Terraform uses each rule's `priority` as the [resource instance key](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each). The rule list and its priorities must be known when Terraform builds the plan. A target group ARN can come from a resource created in the same plan.
+
+```hcl
+rules = [
+  {
+    priority    = 10
+    conditions  = [{ type = "PATH", values = ["/api/*"] }]
+    action_type = "FORWARD"
+    action_parameters = {
+      target_group = aws_lb_target_group.api.arn
+    }
+  }
+]
+```
+
+If Terraform reports `Invalid for_each argument` on the listener rules, keep the priorities in the configuration and move computed references into the action parameters.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
