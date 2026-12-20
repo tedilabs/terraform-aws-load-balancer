@@ -169,6 +169,18 @@ variable "access_log" {
   nullable = false
 }
 
+variable "secondary_ips_auto_assigned_per_subnet" {
+  description = "(Optional) The number of secondary IP addresses to assign to each load balancer node per subnet. Valid values are integers from `0` to `7`. If omitted, AWS defaults to `0` on creation. Decreasing this value forces replacement of the load balancer."
+  type        = number
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.secondary_ips_auto_assigned_per_subnet == null || contains(range(8), var.secondary_ips_auto_assigned_per_subnet)
+    error_message = "`secondary_ips_auto_assigned_per_subnet` must be an integer from `0` to `7`."
+  }
+}
+
 variable "route53_resolver_availability_zone_affinity" {
   description = <<EOF
   (Optional) A configuration to determine how traffic is distributed among the load balancer Availability Zones. Only applied to internal requests for clients resolving the load balancer DNS name using Route 53 Resolver. Valid values are `ANY`, `PARTIAL`, `ALL`. Defaults to `ANY`.
