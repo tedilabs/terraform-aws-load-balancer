@@ -22,7 +22,7 @@ variable "vpc_id" {
 }
 
 variable "ip_address_type" {
-  description = "(Required) The type of IP addresses used by the target group. Valid values are `IPV4` or `IPV6`."
+  description = "(Optional) The type of IP addresses used by the target group. Valid values are `IPV4` or `IPV6`. Defaults to `IPV4`."
   type        = string
   default     = "IPV4"
   nullable    = false
