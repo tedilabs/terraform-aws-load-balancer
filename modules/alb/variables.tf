@@ -57,7 +57,8 @@ variable "default_security_group" {
   (Optional) The configuration of the default security group for the load balancer. `default_security_group` block as defined below.
     (Optional) `enabled` - Whether to use the default security group. Defaults to `true`.
     (Optional) `name` - The name of the default security group. If not provided, the load balancer name is used for the name of security group.
-    (Optional) `description` - The description of the default security group. Defaults to `Managed by Terraform.`.
+    (Optional) `description` - The description of the default security group. Changing the description replaces the security group. Change `name` at the same time or enable `description_hash_enabled` to avoid a name conflict during replacement. Defaults to `Managed by Terraform.`.
+    (Optional) `description_hash_enabled` - Whether to append a hash of the description to the security group name. Enabling this option replaces the existing security group. Defaults to `false`.
     (Optional) `ingress_rules` - A list of ingress rules in a security group. Defaults to `[]`. Each block of `ingress_rules` as defined below.
       (Required) `id` - The ID of the ingress rule. This value is only used internally within Terraform code.
       (Optional) `description` - The description of the rule. Defaults to `Managed by Terraform.`.
@@ -86,9 +87,10 @@ variable "default_security_group" {
     (Optional) `listener_ingress_security_groups` - A list of security group IDs to allow on the listener port. Defaults to `[]`.
   EOF
   type = object({
-    enabled     = optional(bool, true)
-    name        = optional(string)
-    description = optional(string, "Managed by Terraform.")
+    enabled                  = optional(bool, true)
+    name                     = optional(string)
+    description              = optional(string, "Managed by Terraform.")
+    description_hash_enabled = optional(bool, false)
     ingress_rules = optional(
       list(object({
         id              = string
@@ -133,6 +135,14 @@ variable "default_security_group" {
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition = (
+      !var.default_security_group.description_hash_enabled ||
+      length(coalesce(var.default_security_group.name, var.name)) <= 242
+    )
+    error_message = "The default security group name must be at most 242 characters when `description_hash_enabled` is `true`."
+  }
 }
 
 variable "security_groups" {
