@@ -243,12 +243,12 @@ variable "tls_negotiation_headers_enabled" {
 
 variable "xff_header" {
   description = <<EOF
-  (Optional) The configuration for the `X-Forwarded-For` request header. `xff_header` block as defined below.
+  (Optional) The configuration for the `X-Forwarded-For` request header. Clients can supply header values. Do not use untrusted entries to authenticate clients. `xff_header` block as defined below.
     (Optional) `mode` - How the load balancer modifies the `X-Forwarded-For` header in the HTTP request before sending the request to the target. Valid values are `APPEND`, `PRESERVE`, `REMOVE`. Defaults to `APPEND`.
       `APPEND` - The load balancer appends the IP address of the client to the `X-Forwarded-For` header.
-      `PRESERVE` - The load balancer preserves the original IP address of the client.
+      `PRESERVE` - The load balancer forwards the incoming header unchanged. If the request has no header, the load balancer does not add one.
       `REMOVE` - The load balancer removes the `X-Forwarded-For` header from the request.
-    (Optional) `client_port_preservation_enabled` - Whether the `X-Forwarded-For` header should preserve the source port that the client used to connect to the load balancer. Defaults to `false`.
+    (Optional) `client_port_preservation_enabled` - Whether to include the client source port in the address appended to the header. Only applies when `mode` is `APPEND`. Defaults to `false`.
   EOF
   type = object({
     mode                             = optional(string, "APPEND")

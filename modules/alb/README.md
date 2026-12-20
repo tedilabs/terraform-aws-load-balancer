@@ -21,6 +21,18 @@ waf = {
 
 The `waf_fail_open_enabled` input has moved to `waf.fail_open_enabled`. The `attributes.waf_fail_open_enabled` output has moved to `waf.fail_open_enabled`, and `waf.web_acl` returns the managed Web ACL ARN or `null` when no association is managed.
 
+## X-Forwarded-For handling
+
+For a connection from `203.0.113.10` with an incoming `X-Forwarded-For: 192.0.2.1` header, the target receives the following values.
+
+| Mode | Header received by the target |
+| ---- | ----------------------------- |
+| `APPEND` (default) | `192.0.2.1, 203.0.113.10` |
+| `PRESERVE` | `192.0.2.1` |
+| `REMOVE` | No header |
+
+The client can supply `192.0.2.1`. Trust only the entries added by proxies you control. With `APPEND`, enabling `client_port_preservation_enabled` includes the port in the appended address, for example `203.0.113.10:54321`.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -81,7 +93,7 @@ The `waf_fail_open_enabled` input has moved to `waf.fail_open_enabled`. The `att
 | <a name="input_timeouts"></a> [timeouts](#input\_timeouts) | (Optional) How long to wait for the load balancer to be created/updated/deleted. | <pre>object({<br/>    create = optional(string, "10m")<br/>    update = optional(string, "10m")<br/>    delete = optional(string, "10m")<br/>  })</pre> | `{}` | no |
 | <a name="input_tls_negotiation_headers_enabled"></a> [tls\_negotiation\_headers\_enabled](#input\_tls\_negotiation\_headers\_enabled) | (Optional) Whether the two TLS negotiation headers (`x-amzn-tls-version` and `x-amzn-tls-cipher-suite`), which contain information about the negotiated TLS version and cipher suite, are added to the client request before sending it to the target. Defaults to `false`. | `bool` | `false` | no |
 | <a name="input_waf"></a> [waf](#input\_waf) | (Optional) The WAF configuration for the load balancer. `waf` as defined below.<br/>    (Optional) `web_acl` - The ARN of the regional WAFv2 Web ACL to associate with the load balancer. The Web ACL must be in the same region as the load balancer. If omitted, no association is managed.<br/>    (Optional) `fail_open_enabled` - Whether to allow the load balancer to route requests to targets if it is unable to forward the request to AWS WAF. Defaults to `false`. | <pre>object({<br/>    web_acl           = optional(string)<br/>    fail_open_enabled = optional(bool, false)<br/>  })</pre> | `{}` | no |
-| <a name="input_xff_header"></a> [xff\_header](#input\_xff\_header) | (Optional) The configuration for the `X-Forwarded-For` request header. `xff_header` block as defined below.<br/>    (Optional) `mode` - How the load balancer modifies the `X-Forwarded-For` header in the HTTP request before sending the request to the target. Valid values are `APPEND`, `PRESERVE`, `REMOVE`. Defaults to `APPEND`.<br/>      `APPEND` - The load balancer appends the IP address of the client to the `X-Forwarded-For` header.<br/>      `PRESERVE` - The load balancer preserves the original IP address of the client.<br/>      `REMOVE` - The load balancer removes the `X-Forwarded-For` header from the request.<br/>    (Optional) `client_port_preservation_enabled` - Whether the `X-Forwarded-For` header should preserve the source port that the client used to connect to the load balancer. Defaults to `false`. | <pre>object({<br/>    mode                             = optional(string, "APPEND")<br/>    client_port_preservation_enabled = optional(bool, false)<br/>  })</pre> | `{}` | no |
+| <a name="input_xff_header"></a> [xff\_header](#input\_xff\_header) | (Optional) The configuration for the `X-Forwarded-For` request header. Clients can supply header values. Do not use untrusted entries to authenticate clients. `xff_header` block as defined below.<br/>    (Optional) `mode` - How the load balancer modifies the `X-Forwarded-For` header in the HTTP request before sending the request to the target. Valid values are `APPEND`, `PRESERVE`, `REMOVE`. Defaults to `APPEND`.<br/>      `APPEND` - The load balancer appends the IP address of the client to the `X-Forwarded-For` header.<br/>      `PRESERVE` - The load balancer forwards the incoming header unchanged. If the request has no header, the load balancer does not add one.<br/>      `REMOVE` - The load balancer removes the `X-Forwarded-For` header from the request.<br/>    (Optional) `client_port_preservation_enabled` - Whether to include the client source port in the address appended to the header. Only applies when `mode` is `APPEND`. Defaults to `false`. | <pre>object({<br/>    mode                             = optional(string, "APPEND")<br/>    client_port_preservation_enabled = optional(bool, false)<br/>  })</pre> | `{}` | no |
 
 ## Outputs
 
