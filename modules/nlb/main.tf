@@ -104,6 +104,11 @@ resource "aws_lb" "this" {
     }
   }
 
+  enable_prefix_for_ipv6_source_nat = (var.ipv6_source_nat_prefix_enabled == null
+    ? null
+    : (var.ipv6_source_nat_prefix_enabled ? "on" : "off")
+  )
+
 
   ## Access Control
   enforce_security_group_inbound_rules_on_private_link_traffic = (length(local.security_groups) > 0

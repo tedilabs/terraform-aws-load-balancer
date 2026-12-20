@@ -53,6 +53,18 @@ variable "network_mapping" {
   nullable = false
 }
 
+variable "ipv6_source_nat_prefix_enabled" {
+  description = "(Optional) Whether to use an IPv6 prefix from each subnet for source NAT. Only valid when `ip_address_type` is `DUALSTACK`. Required to be `true` for dual-stack `UDP` and `TCP_UDP` listeners. If omitted, AWS defaults to `false` on creation."
+  type        = bool
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.ipv6_source_nat_prefix_enabled == null || var.ip_address_type == "DUALSTACK"
+    error_message = "`ipv6_source_nat_prefix_enabled` is only valid when `ip_address_type` is `DUALSTACK`."
+  }
+}
+
 variable "security_group_evaluation_on_privatelink_enabled" {
   description = "(Optional) Whether to evaluate inbound security group rules for traffic sent to a Network Load Balancer through AWS PrivateLink. Defaults to `false`."
   type        = bool
@@ -204,8 +216,9 @@ variable "listeners" {
   description = <<EOF
   (Optional) A list of listener configurations of the network load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
     (Required) `port` - The number of port on which the listener of load balancer is listening.
-    (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. This module does not support enabling IPv6 source NAT prefixes. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
+    (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. Set `ipv6_source_nat_prefix_enabled` to `true` for these listeners. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
     (Required) `target_group` - The ARN of the target group to which to route traffic.
+    (Optional) `target_group_ip_address_type` - The IP address type of the target group. Valid values are `IPV4` and `IPV6`. Required to be `IPV6` for dual-stack `UDP` and `TCP_UDP` listeners.
     (Optional) `tls` - The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
       (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
       (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
@@ -213,9 +226,10 @@ variable "listeners" {
       (Optional) `alpn_policy` - The policy of the Application-Layer Protocol Negotiation (ALPN) to select. ALPN is a TLS extension that includes the protocol negotiation within the exchange of hello messages. Can be set if `protocol` is `TLS`. Valid values are `HTTP1Only`, `HTTP2Only`, `HTTP2Optional`, `HTTP2Preferred`, and `None`. Defaults to `None`.
   EOF
   type = list(object({
-    port         = number
-    protocol     = string
-    target_group = string
+    port                         = number
+    protocol                     = string
+    target_group                 = string
+    target_group_ip_address_type = optional(string)
     tls = optional(object({
       certificate             = optional(string)
       additional_certificates = optional(set(string), [])
@@ -225,6 +239,23 @@ variable "listeners" {
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for listener in var.listeners :
+      listener.target_group_ip_address_type == null || contains(["IPV4", "IPV6"], listener.target_group_ip_address_type)
+    ])
+    error_message = "Valid values for `target_group_ip_address_type` are `IPV4` and `IPV6`."
+  }
+
+  validation {
+    condition = var.ip_address_type != "DUALSTACK" || alltrue([
+      for listener in var.listeners :
+      var.ipv6_source_nat_prefix_enabled == true && listener.target_group_ip_address_type == "IPV6"
+      if contains(["UDP", "TCP_UDP"], listener.protocol)
+    ])
+    error_message = "Dual-stack `UDP` and `TCP_UDP` listeners require `ipv6_source_nat_prefix_enabled` to be `true` and `target_group_ip_address_type` to be `IPV6`."
+  }
 }
 
 variable "timeouts" {
