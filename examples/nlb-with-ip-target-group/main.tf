@@ -35,6 +35,10 @@ module "nlb" {
     }
   }
 
+  default_security_group = {
+    listener_ingress_ipv4_cidrs = [data.aws_vpc.default.cidr_block]
+  }
+
   ## Attributes
   cross_zone_load_balancing_enabled = true
   deletion_protection_enabled       = false
