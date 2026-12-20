@@ -182,9 +182,11 @@ module "listener" {
   }
 
   ## Actions
-  default_action_type = "FORWARD"
+  default_action_type = length(each.value.targets) > 0 ? "WEIGHTED_FORWARD" : "FORWARD"
   default_action_parameters = {
-    target_group = each.value.target_group
+    targets             = each.value.targets
+    stickiness_duration = each.value.stickiness_duration
+    target_group        = each.value.target_group
   }
 
   resource_group = {
