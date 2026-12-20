@@ -59,13 +59,23 @@ variable "listeners" {
   (Optional) A list of listener configurations of the gateway load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
     (Required) `port` - The number of port on which the listener of load balancer is listening. Must be `6081`.
     (Required) `target_group` - The ARN of the target group to which to route traffic.
+    (Optional) `tcp_idle_timeout` - The number of seconds before the listener determines that a TCP flow is idle. Valid values are `60` to `6000`. Defaults to `350`.
   EOF
   type = list(object({
-    port         = number
-    target_group = string
+    port             = number
+    tcp_idle_timeout = optional(number, 350)
+    target_group     = string
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for listener in var.listeners :
+      listener.tcp_idle_timeout >= 60 && listener.tcp_idle_timeout <= 6000 && floor(listener.tcp_idle_timeout) == listener.tcp_idle_timeout
+    ])
+    error_message = "`tcp_idle_timeout` must be a whole number between `60` and `6000`."
+  }
 
   validation {
     condition     = length(var.listeners) <= 1
