@@ -340,7 +340,7 @@ variable "server_response_header_enabled" {
 
 variable "rename_mtls_request_headers" {
   description = <<EOF
-  (Optional) A map to rename the mutual TLS client-certificate request headers that the load balancer forwards to targets. Only valid when `protocol` is `HTTPS` and `mtls.mode` is `PASSTHROUGH` or `VERIFY`. Each key is the original AWS mTLS header name (case-sensitive), and each value is the renamed header name. Supported keys are `X-Amzn-Mtls-Clientcert`, `X-Amzn-Mtls-Clientcert-Serial-Number`, `X-Amzn-Mtls-Clientcert-Issuer`, `X-Amzn-Mtls-Clientcert-Subject`, `X-Amzn-Mtls-Clientcert-Validity`, and `X-Amzn-Mtls-Clientcert-Leaf`. Headers not specified keep their default name.
+  (Optional) A map from original mTLS request header names (case-sensitive) to replacement names. Leave this map empty unless `protocol` is `HTTPS` and `mtls.mode` is `PASSTHROUGH` or `VERIFY`. In `PASSTHROUGH` mode, the load balancer sends `X-Amzn-Mtls-Clientcert`. In `VERIFY` mode, it sends `X-Amzn-Mtls-Clientcert-Serial-Number`, `X-Amzn-Mtls-Clientcert-Issuer`, `X-Amzn-Mtls-Clientcert-Subject`, `X-Amzn-Mtls-Clientcert-Validity`, and `X-Amzn-Mtls-Clientcert-Leaf`. Unspecified headers keep their default names.
   EOF
   type        = map(string)
   default     = {}
@@ -366,9 +366,9 @@ variable "rename_mtls_request_headers" {
   validation {
     condition = anytrue([
       length(var.rename_mtls_request_headers) == 0,
-      var.protocol == "HTTPS",
+      var.protocol == "HTTPS" && contains(["PASSTHROUGH", "VERIFY"], var.mtls.mode),
     ])
-    error_message = "`rename_mtls_request_headers` is only valid when `protocol` is `HTTPS`."
+    error_message = "`rename_mtls_request_headers` requires `protocol` to be `HTTPS` and `mtls.mode` to be `PASSTHROUGH` or `VERIFY`."
   }
 }
 
