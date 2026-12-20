@@ -42,14 +42,18 @@ variable "vpc_id" {
 
 variable "network_mapping" {
   description = <<EOF
-  (Optional) The configuration for the subnets and IP addresses of the load balancer. Select at least two Availability Zones and one subnet for each zone. The load balancer routes traffic only to targets in the selected Availability Zones. You can add, change, or remove subnets as long as at least two Availability Zones remain enabled. Each key of `network_mapping` is an Availability Zone ID, such as `apne2-az1` or `use1-az1`. Each value of `network_mapping` block as defined below.
+  (Required) The configuration for the subnets and IP addresses of the load balancer. Select one subnet per Availability Zone. Regional load balancers require at least two Availability Zones. You can select a single Local Zone or Outpost subnet. The load balancer routes traffic only to targets in the selected Availability Zones. You can add, change, or remove subnets subject to these requirements. Each key of `network_mapping` is an Availability Zone ID, such as `apne2-az1` or `use1-az1`. Each value of `network_mapping` block as defined below.
     (Required) `subnet` - The id of the subnet of which to attach to the load balancer. You can specify only one subnet per Availability Zone.
   EOF
   type = map(object({
     subnet = string
   }))
-  default  = {}
   nullable = false
+
+  validation {
+    condition     = length(var.network_mapping) > 0
+    error_message = "Specify at least one subnet in `network_mapping`."
+  }
 }
 
 variable "default_security_group" {
