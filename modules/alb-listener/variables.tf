@@ -82,6 +82,67 @@ variable "mtls" {
   }
 }
 
+variable "oidc_client_secrets" {
+  description = "(Optional) A map of OIDC client secrets by key. Each key is referenced by `client_secret_key` in the OIDC authentication configuration. Protect access to the Terraform state, which contains these secrets."
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+  nullable    = false
+}
+
+variable "default_authentication" {
+  description = <<EOF
+  (Optional) The authentication action to perform before the default routing action. Only supported if `protocol` is `HTTPS`. Specify exactly one of the following blocks.
+    (Optional) `authenticate_cognito` - The Amazon Cognito user pool configuration. Requires `user_pool_arn`, `user_pool_client_id` and `user_pool_domain`.
+    (Optional) `authenticate_oidc` - The OIDC identity provider configuration. Requires `issuer`, `authorization_endpoint`, `token_endpoint`, `user_info_endpoint`, `client_id` and `client_secret_key`. Use `client_secret_key` to reference a key in `oidc_client_secrets`.
+    (Optional) `jwt_validation` - The JWT validation configuration. Requires `issuer` and `jwks_endpoint`. Each entry in `additional_claims` requires `name`, `format` and `values`.
+  EOF
+  type = object({
+    authenticate_cognito = optional(object({
+      user_pool_arn                       = string
+      user_pool_client_id                 = string
+      user_pool_domain                    = string
+      authentication_request_extra_params = optional(map(string))
+      on_unauthenticated_request          = optional(string)
+      scope                               = optional(string)
+      session_cookie_name                 = optional(string)
+      session_timeout                     = optional(number)
+    }))
+    authenticate_oidc = optional(object({
+      authorization_endpoint              = string
+      client_id                           = string
+      client_secret_key                   = string
+      issuer                              = string
+      token_endpoint                      = string
+      user_info_endpoint                  = string
+      authentication_request_extra_params = optional(map(string))
+      on_unauthenticated_request          = optional(string)
+      scope                               = optional(string)
+      session_cookie_name                 = optional(string)
+      session_timeout                     = optional(number)
+    }))
+    jwt_validation = optional(object({
+      issuer        = string
+      jwks_endpoint = string
+      additional_claims = optional(list(object({
+        name   = string
+        format = string
+        values = set(string)
+      })), [])
+    }))
+  })
+  default = null
+
+  validation {
+    condition = var.default_authentication == null ? true : (
+      var.protocol == "HTTPS" && length([
+        for action, config in var.default_authentication : action if config != null
+      ]) == 1
+    )
+    error_message = "Specify exactly one authentication action on an HTTPS listener."
+  }
+}
+
 variable "default_action_type" {
   description = "(Required) The type of default routing action. The default action applies to traffic that does not match any listener rule. Rules can be configured after the listener is created. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`."
   type        = string

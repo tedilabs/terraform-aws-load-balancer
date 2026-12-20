@@ -157,6 +157,8 @@ module "listener" {
 
 
   ## Actions
+  default_authentication    = lookup(each.value, "default_authentication", null)
+  oidc_client_secrets       = var.oidc_client_secrets
   default_action_type       = each.value.default_action_type
   default_action_parameters = lookup(each.value, "default_action_parameters", null)
   rules                     = lookup(each.value, "rules", null)

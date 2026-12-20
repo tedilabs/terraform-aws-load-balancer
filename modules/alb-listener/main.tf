@@ -32,7 +32,6 @@ locals {
 # INFO: Not supported attributes
 # - `alpn_policy` (NLB only)
 # - `tcp_idle_timeout_seconds` (NLB & GWLB only)
-# TODO: AUTHENTICATE_COGNITO / AUTHENTICATE_OIDC / JWT_VALIDATION action types
 resource "aws_lb_listener" "this" {
   region = var.region
 
@@ -61,13 +60,83 @@ resource "aws_lb_listener" "this" {
 
   ## Actions
   dynamic "default_action" {
+    for_each = try(var.default_authentication.authenticate_cognito, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "authenticate-cognito"
+      order = 1
+
+      authenticate_cognito {
+        user_pool_arn                       = authentication.value.user_pool_arn
+        user_pool_client_id                 = authentication.value.user_pool_client_id
+        user_pool_domain                    = authentication.value.user_pool_domain
+        authentication_request_extra_params = authentication.value.authentication_request_extra_params
+        on_unauthenticated_request          = authentication.value.on_unauthenticated_request
+        scope                               = authentication.value.scope
+        session_cookie_name                 = authentication.value.session_cookie_name
+        session_timeout                     = authentication.value.session_timeout
+      }
+    }
+  }
+
+  dynamic "default_action" {
+    for_each = try(var.default_authentication.authenticate_oidc, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "authenticate-oidc"
+      order = 1
+
+      authenticate_oidc {
+        authorization_endpoint              = authentication.value.authorization_endpoint
+        client_id                           = authentication.value.client_id
+        client_secret                       = var.oidc_client_secrets[authentication.value.client_secret_key]
+        issuer                              = authentication.value.issuer
+        token_endpoint                      = authentication.value.token_endpoint
+        user_info_endpoint                  = authentication.value.user_info_endpoint
+        authentication_request_extra_params = authentication.value.authentication_request_extra_params
+        on_unauthenticated_request          = authentication.value.on_unauthenticated_request
+        scope                               = authentication.value.scope
+        session_cookie_name                 = authentication.value.session_cookie_name
+        session_timeout                     = authentication.value.session_timeout
+      }
+    }
+  }
+
+  dynamic "default_action" {
+    for_each = try(var.default_authentication.jwt_validation, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "jwt-validation"
+      order = 1
+
+      jwt_validation {
+        issuer        = authentication.value.issuer
+        jwks_endpoint = authentication.value.jwks_endpoint
+
+        dynamic "additional_claim" {
+          for_each = try(authentication.value.additional_claims, [])
+          content {
+            name   = additional_claim.value.name
+            format = additional_claim.value.format
+            values = additional_claim.value.values
+          }
+        }
+      }
+    }
+  }
+
+  dynamic "default_action" {
     for_each = (var.default_action_type == "FORWARD"
       ? [var.default_action_parameters]
       : []
     )
 
     content {
-      type = "forward"
+      order = var.default_authentication != null ? 2 : null
+      type  = "forward"
 
       target_group_arn = default_action.value.target_group
     }
@@ -80,7 +149,8 @@ resource "aws_lb_listener" "this" {
     )
 
     content {
-      type = "forward"
+      order = var.default_authentication != null ? 2 : null
+      type  = "forward"
 
       forward {
         dynamic "target_group" {
@@ -111,7 +181,8 @@ resource "aws_lb_listener" "this" {
     )
 
     content {
-      type = "fixed-response"
+      order = var.default_authentication != null ? 2 : null
+      type  = "fixed-response"
 
       fixed_response {
         status_code  = default_action.value.status_code
@@ -128,7 +199,8 @@ resource "aws_lb_listener" "this" {
     )
 
     content {
-      type = "redirect"
+      order = var.default_authentication != null ? 2 : null
+      type  = "redirect"
 
       redirect {
         status_code = "HTTP_301"
@@ -148,7 +220,8 @@ resource "aws_lb_listener" "this" {
     )
 
     content {
-      type = "redirect"
+      order = var.default_authentication != null ? 2 : null
+      type  = "redirect"
 
       redirect {
         status_code = "HTTP_302"

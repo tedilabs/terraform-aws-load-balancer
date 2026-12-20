@@ -65,6 +65,11 @@ output "mtls" {
 output "default_action" {
   description = "The default action for traffic on this listener. The default action applies to traffic that does not match any listener rule."
   value = {
+    authentication_type = (var.default_authentication == null ? null :
+      try(var.default_authentication.authenticate_cognito, null) != null ? "AUTHENTICATE_COGNITO" :
+      try(var.default_authentication.authenticate_oidc, null) != null ? "AUTHENTICATE_OIDC" :
+      "JWT_VALIDATION"
+    )
     type = var.default_action_type
     forward = (var.default_action_type == "FORWARD"
       ? {
