@@ -32,7 +32,7 @@ variable "protocol" {
 variable "tls" {
   description = <<EOF
   (Optional) The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
-    (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
+    (Optional) `certificate` - The ARN of the default SSL server certificate. Required if `protocol` is `TLS`.
     (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
     (Optional) `security_policy` - The name of the security policy used to negotiate TLS connections with clients. Only used when `protocol` is `TLS`. Defaults to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
     (Optional) `alpn_policy` - The policy of the Application-Layer Protocol Negotiation (ALPN) to select. ALPN is a TLS extension that includes the protocol negotiation within the exchange of hello messages. Can be set if `protocol` is `TLS`. Valid values are `HTTP1Only`, `HTTP2Only`, `HTTP2Optional`, `HTTP2Preferred`, and `None`. Defaults to `None`.
@@ -45,6 +45,11 @@ variable "tls" {
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition     = var.protocol != "TLS" || try(trimspace(var.tls.certificate) != "", false)
+    error_message = "`tls.certificate` is required when `protocol` is `TLS`."
+  }
 
   validation {
     condition     = contains(["None", "HTTP1Only", "HTTP2Only", "HTTP2Optional", "HTTP2Preferred"], var.tls.alpn_policy)

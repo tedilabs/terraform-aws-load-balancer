@@ -32,7 +32,7 @@ variable "protocol" {
 variable "tls" {
   description = <<EOF
   (Optional) The configuration for TLS listener of the load balancer. Required if `protocol` is `HTTPS`. `tls` block as defined below.
-    (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
+    (Optional) `certificate` - The ARN of the default SSL server certificate. Required if `protocol` is `HTTPS`.
     (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
     (Optional) `security_policy` - The name of security policy for a Secure Socket Layer (SSL) negotiation configuration. This is used to negotiate SSL connections with clients. Required if protocol is `HTTPS`. Defaults to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` security policy.
   EOF
@@ -43,6 +43,11 @@ variable "tls" {
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition     = var.protocol != "HTTPS" || try(trimspace(var.tls.certificate) != "", false)
+    error_message = "`tls.certificate` is required when `protocol` is `HTTPS`."
+  }
 }
 
 variable "mtls" {
