@@ -37,7 +37,7 @@ variable "ip_address_type" {
 
 variable "network_mapping" {
   description = <<EOF
-  (Optional) The configuration for the load balancer how routes traffic to targets in which subnets, and in accordance with IP address settings. Select at least one Availability Zone and one subnet for each zone. We recommend selecting at least two Availability Zones. The load balancer will route traffic only to targets in the selected Availability Zones. Zones that are not supported by the load balancer or VPC cannot be selected. Subnets can be added, but not removed, once a load balancer is created. Each key of `network_mapping` is the availability zone id like `apne2-az1`, `use1-az1`. Each value of `network_mapping` block as defined below.
+  (Optional) Maps each selected Availability Zone ID, such as `apne2-az1` or `use1-az1`, to one subnet in that zone. Enable at least one Availability Zone. We recommend at least two. AWS allows subnet removal unless the load balancer has active VPC endpoint associations. Changing subnets in the same zone requires separate removal and addition steps in AWS. The AWS provider can add mappings in place, but may plan to replace the load balancer if you remove or change an existing mapping. The load balancer routes traffic only to targets in enabled zones. Each `network_mapping` value is defined below.
     (Required) `subnet` - The id of the subnet of which to attach to the load balancer. You can specify only one subnet per Availability Zone.
     (Optional) `private_ipv4_address` - A private ipv4 address within the subnet to assign to the internal load balancer.
     (Optional) `ipv6_address` - An ipv6 address within the subnet to assign to the internet-facing load balancer.
