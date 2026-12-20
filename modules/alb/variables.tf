@@ -185,6 +185,30 @@ variable "connection_log" {
   }
 }
 
+variable "health_check_log" {
+  description = <<EOF
+  (Optional) A configuration for the health check logs for the load balancer. `health_check_log` as defined below.
+    (Optional) `enabled` - Indicates whether to enable health check logs. Defaults to `false`.
+    (Optional) `s3_bucket` - A configuration of the S3 Bucket for health check logs. `s3_bucket` as defined below.
+      (Required) `name` - The name of the S3 bucket used to store the health check logs.
+      (Optional) `key_prefix` - The key prefix for the specified S3 bucket.
+  EOF
+  type = object({
+    enabled = optional(bool, false)
+    s3_bucket = optional(object({
+      name       = optional(string)
+      key_prefix = optional(string, "")
+    }), {})
+  })
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = !var.health_check_log.enabled || try(trimspace(var.health_check_log.s3_bucket.name) != "", false)
+    error_message = "`health_check_log.s3_bucket.name` is required when `health_check_log.enabled` is `true`."
+  }
+}
+
 variable "cross_zone_load_balancing_enabled" {
   description = "(Optional) Cross-zone load balancing distributes traffic evenly across all targets in the Availability Zones enabled for the load balancer. Cross-zone load balancing is always on for Application Load Balancers. However, you can turn it off for a specific target group using target group attributes. Defaults to `true`."
   type        = bool
