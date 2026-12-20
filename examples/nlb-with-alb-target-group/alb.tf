@@ -5,7 +5,7 @@
 module "alb" {
   source = "../../modules/alb"
   # source  = "tedilabs/load-balancer/aws//modules/alb"
-  # version = "~> 1.5.0"
+  # version = "~> 2.0.0"
 
   name = "tedilabs-nlb-alb-alb"
 
