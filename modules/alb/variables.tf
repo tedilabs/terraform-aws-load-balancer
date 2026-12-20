@@ -243,7 +243,7 @@ variable "tls_negotiation_headers_enabled" {
 
 variable "xff_header" {
   description = <<EOF
-  (Optional) Configuration for the `X-Forwarded-For` request header. The `xff_header` block supports the following settings.
+  (Optional) The configuration for the `X-Forwarded-For` request header. `xff_header` block as defined below.
     (Optional) `mode` - How the load balancer modifies the `X-Forwarded-For` header in the HTTP request before sending the request to the target. Valid values are `APPEND`, `PRESERVE`, `REMOVE`. Defaults to `APPEND`.
       `APPEND` - The load balancer appends the IP address of the client to the `X-Forwarded-For` header.
       `PRESERVE` - The load balancer preserves the original IP address of the client.
