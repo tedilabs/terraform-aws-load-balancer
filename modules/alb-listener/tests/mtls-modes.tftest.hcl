@@ -63,3 +63,31 @@ run "verify_requires_trust_store" {
 
   expect_failures = [var.mtls]
 }
+
+run "https_explicitly_disables_mtls" {
+  command = plan
+
+  assert {
+    condition = (
+      aws_lb_listener.this.mutual_authentication[0].mode == "off" &&
+      output.mtls.mode == "OFF" &&
+      output.mtls.trust_store == null
+    )
+    error_message = "HTTPS listeners must explicitly turn off mutual authentication by default."
+  }
+}
+
+run "http_omits_mtls" {
+  command = plan
+
+  variables {
+    protocol = "HTTP"
+    port     = 80
+    tls      = {}
+  }
+
+  assert {
+    condition     = output.mtls.mode == "OFF" && output.mtls.trust_store == null
+    error_message = "HTTP listeners must not require mutual authentication."
+  }
+}
