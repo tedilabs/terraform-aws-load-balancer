@@ -115,4 +115,10 @@ resource "aws_lambda_permission" "this" {
   principal           = "elasticloadbalancing.amazonaws.com"
   action              = "lambda:InvokeFunction"
   source_arn          = aws_lb_target_group.this.arn
+
+  timeouts {
+    create = var.permission_timeouts.create
+    read   = var.permission_timeouts.read
+    delete = var.permission_timeouts.delete
+  }
 }
