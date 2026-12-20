@@ -17,7 +17,7 @@ module "security_group" {
 
   name        = coalesce(var.default_security_group.name, local.metadata.name)
   description = var.default_security_group.description
-  vpc_id      = values(data.aws_subnet.this)[0].vpc_id
+  vpc_id      = var.vpc_id
 
   ingress_rules = concat(
     var.default_security_group.ingress_rules,
