@@ -279,7 +279,7 @@ variable "listeners" {
       (Optional) `advertise_trust_store_ca_names` - Whether trust-store CA certificate names are advertised. Defaults to `false`.
     (Required) `default_action_type` - The type of default routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
     (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action.
-    (Optional) `rules` - A list of routing rules. Each rule uses the `rules` schema of the `alb-listener` module. Listeners can omit rules or combine different actions and conditions.
+    (Optional) `rules` - A list of rules for the listener. Each rule determines how the load balancer routes requests to the targets in one or more target groups. See the `rules` variable of the `alb-listener` module for details.
     (Optional) `overwrite_response_headers` - A configuration to overwrite response headers on the listener. Valid for both `HTTP` and `HTTPS` protocol. If the HTTP response from your load balancer's target already includes a header, the load balancer will overwrite it with the configured value. `overwrite_response_headers` as defined below.
       (Optional) `strict_transport_security` - Value for the `Strict-Transport-Security` response header. Informs browsers that the site should only be accessed using HTTPS, and that any future attempts to access it using HTTP should automatically be converted to HTTPS.
       (Optional) `content_security_policy` - Value for the `Content-Security-Policy` response header. Specify restrictions enforced by the browser to help minimize the risk of certain types of security threats.
