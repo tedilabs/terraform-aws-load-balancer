@@ -237,7 +237,7 @@ variable "rules" {
       (Required) `values` for `QUERY` - A list of query string pairs to match. Each query string pair consists of `key` and `value`. Maximum size of each string is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, escape the character with a backslash (\). Only one pair needs to match for the condition to be satisfied.
       (Required) `values` for `SOURCE_IP` - A list of source IP CIDR notations to match. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. Condition is satisfied if the source IP address of the request matches one of the CIDR blocks. Condition is not satisfied by the addresses in the `X-Forwarded-For` header, use `HTTP_HEADER` condition instead.
     (Required) `action_type` - The type of the routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
-    (Optional) `action_parameters` - Same with `default_action_parameters`.
+    (Optional) `action_parameters` - The parameters for the routing action. A `FIXED_RESPONSE` defaults to status code `503`. Specify `target_group` for `FORWARD` or at least one target in `targets` for `WEIGHTED_FORWARD`.
     (Optional) `transforms` - A list of request transforms to apply on the rule's forwarded request. Each transform is applied in order. Each item of `transforms` block as defined below.
       (Required) `type` - The type of the transform. Valid values are `HOST_HEADER_REWRITE` and `URL_REWRITE`.
       (Required) `rewrite` - A regex-based rewrite specification. `rewrite` as defined below.
@@ -272,6 +272,24 @@ variable "rules" {
       ])
     ])
     error_message = "Not valid parameters for `rules`."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      try(trimspace(rule.action_parameters.target_group) != "", false)
+      if rule.action_type == "FORWARD"
+    ])
+    error_message = "`action_parameters.target_group` is required for each `FORWARD` rule."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      try(length(rule.action_parameters.targets) > 0 && alltrue([
+        for target in rule.action_parameters.targets : trimspace(target.target_group) != ""
+      ]), false)
+      if rule.action_type == "WEIGHTED_FORWARD"
+    ])
+    error_message = "`action_parameters.targets` must contain at least one target group for each `WEIGHTED_FORWARD` rule."
   }
 }
 

@@ -204,11 +204,15 @@ resource "aws_lb_listener" "this" {
 # Rules for Listener
 ###################################################
 
-resource "aws_lb_listener_rule" "this" {
-  for_each = {
+locals {
+  listener_rules = {
     for rule in var.rules :
-    rule.priority => rule
+    rule.priority => merge({ action_parameters = {} }, rule)
   }
+}
+
+resource "aws_lb_listener_rule" "this" {
+  for_each = local.listener_rules
 
   region = var.region
 
