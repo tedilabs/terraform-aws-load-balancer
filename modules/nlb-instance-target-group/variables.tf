@@ -61,7 +61,7 @@ variable "protocol" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Required) `instance` - This is the Instance ID for an instance, or the container ID for an ECS container.
+    (Required) `instance` - The EC2 instance ID, for example `i-0123456789abcdef0`. For Amazon ECS services using the `awsvpc` network mode, use the `nlb-ip-target-group` module.
     (Optional) `port` - The port on which targets receive traffic.
     (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
   EOF
