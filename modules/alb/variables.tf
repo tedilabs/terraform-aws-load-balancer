@@ -52,6 +52,22 @@ variable "network_mapping" {
   nullable = false
 }
 
+variable "customer_owned_ipv4_pool" {
+  description = "(Optional) The ID of the customer-owned IPv4 address pool for an Application Load Balancer on an Outpost. Requires a single Outpost subnet. Changing this value replaces the load balancer."
+  type        = string
+  default     = null
+  nullable    = true
+
+  validation {
+    condition = var.customer_owned_ipv4_pool == null ? true : (
+      trimspace(var.customer_owned_ipv4_pool) != "" &&
+      length(var.network_mapping) == 1 &&
+      alltrue([for subnet in data.aws_subnet.this : try(length(subnet.outpost_arn), 0) > 0])
+    )
+    error_message = "Specify a nonempty `customer_owned_ipv4_pool` only with a single Outpost subnet."
+  }
+}
+
 variable "default_security_group" {
   description = <<EOF
   (Optional) The configuration of the default security group for the load balancer. `default_security_group` block as defined below.
