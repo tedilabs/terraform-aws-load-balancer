@@ -4,7 +4,7 @@
 ![GitHub](https://img.shields.io/github/license/tedilabs/terraform-aws-load-balancer?color=blue&style=flat-square)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&style=flat-square)](https://github.com/pre-commit/pre-commit)
 
-Terraform module which creates security related resources on AWS.
+Terraform modules for managing AWS Application Load Balancers (ALBs), Network Load Balancers (NLBs), Gateway Load Balancers (GWLBs), listeners, and target groups.
 
 - [alb](./modules/alb)
 - [alb-instance-target-group](./modules/alb-instance-target-group)
