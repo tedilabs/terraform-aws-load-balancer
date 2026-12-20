@@ -230,10 +230,11 @@ variable "rules" {
     (Required) `conditions` - A set of conditions of the rule. Specify one to three match values per condition and up to five match values per rule. Most condition types can only be specified once per rule except for `HTTP_HEADER` and `QUERY` which can be specified multiple times. All condition blocks must be satisfied for the rule to match. Each item of `conditions` block as defined below.
       (Required) `type` - The type of the condition. Valid values are `HOST`, `HTTP_METHOD`, `HTTP_HEADER`, `PATH`, `QUERY` and `SOURCE_IP`.
       (Optional) `name` - The name of HTTP header to search. The maximum size is 40 characters. Comparison is case insensitive. Only characters allowed by RFC 7230 are supported. Wildcards are not supported. You cannot use HTTP header condition to specify the host header, use a `HOST` condition instead. Only required if `type` is `HTTP_HEADER`.
-      (Required) `values` for `HOST` - A list of host header patterns to match. The maximum size of each pattern is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied.
+      (Optional) `regex_values` - A list of regular expressions to match against the host header, HTTP header, or URL path. Each expression can have up to 128 characters. Specify exactly one of `values` or `regex_values` for `HOST`, `HTTP_HEADER`, and `PATH` conditions.
+      (Optional) `values` for `HOST` - A list of host header patterns to match. The maximum size of each pattern is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied.
       (Required) `values` for `HTTP_METHOD` - A list of HTTP request methods or verbs to match. Maximum size is 40 characters. Only allowed characters are A-Z, hyphen (-) and underscore (_). Comparison is case sensitive. Wildcards are not supported. Only one needs to match for the condition to be satisfied. AWS recommends that GET and HEAD requests are routed in the same way because the response to a HEAD request may be cached.
-      (Required) `values` for `HTTP_HEADER` - A list of header value patterns to match. Maximum size of each pattern is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If the same header appears multiple times in the request they will be searched in order until a match is found. Only one pattern needs to match for the condition to be satisfied. To require that all of the strings are a match, create one condition block per string.
-      (Required) `values` for `PATH` - A list of path patterns to match against the request URL. Maximum size of each pattern is 128 characters. Comparison is case sensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied. Path pattern is compared only to the path of the URL, not to its query string. To compare against the query string, use a `QUERY` condition.
+      (Optional) `values` for `HTTP_HEADER` - A list of header value patterns to match. Maximum size of each pattern is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If the same header appears multiple times in the request they will be searched in order until a match is found. Only one pattern needs to match for the condition to be satisfied. To require that all of the strings are a match, create one condition block per string.
+      (Optional) `values` for `PATH` - A list of path patterns to match against the request URL. Maximum size of each pattern is 128 characters. Comparison is case sensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied. Path pattern is compared only to the path of the URL, not to its query string. To compare against the query string, use a `QUERY` condition.
       (Required) `values` for `QUERY` - A list of query string pairs to match. Each query string pair consists of `key` and `value`. Maximum size of each string is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, escape the character with a backslash (\). Only one pair needs to match for the condition to be satisfied.
       (Required) `values` for `SOURCE_IP` - A list of source IP CIDR notations to match. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. Condition is satisfied if the source IP address of the request matches one of the CIDR blocks. Condition is not satisfied by the addresses in the `X-Forwarded-For` header, use `HTTP_HEADER` condition instead.
     (Required) `action_type` - The type of the routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
@@ -260,7 +261,6 @@ variable "rules" {
           for condition in rule.conditions :
           alltrue([
             contains(["HOST", "HTTP_METHOD", "HTTP_HEADER", "PATH", "QUERY", "SOURCE_IP"], condition.type),
-            length(condition.values) >= 1,
           ])
         ]),
         contains(["FORWARD", "WEIGHTED_FORWARD", "FIXED_RESPONSE", "REDIRECT_301", "REDIRECT_302"], rule.action_type),
@@ -275,14 +275,30 @@ variable "rules" {
   validation {
     condition = alltrue([
       for rule in var.rules :
-      alltrue([for condition in rule.conditions : length(condition.values) <= 3])
+      alltrue([
+        for condition in rule.conditions :
+        (try(condition.regex_values, null) != null
+          ? contains(["HOST", "HTTP_HEADER", "PATH"], condition.type) && try(condition.values, null) == null
+          : try(condition.values, null) != null
+        )
+      ])
     ])
-    error_message = "Each rule condition can have at most three match values."
+    error_message = "Specify exactly one of `values` or `regex_values` for `HOST`, `HTTP_HEADER` and `PATH` conditions. Other conditions require `values`."
   }
   validation {
     condition = alltrue([
       for rule in var.rules :
-      sum([for condition in rule.conditions : length(condition.values)]) <= 5
+      alltrue([
+        for condition in rule.conditions :
+        contains([1, 2, 3], try(length(condition.values), length(condition.regex_values), 0))
+      ])
+    ])
+    error_message = "Each rule condition must have one to three match values."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      sum([for condition in rule.conditions : try(length(condition.values), length(condition.regex_values), 0)]) <= 5
       if length(rule.conditions) > 0
     ])
     error_message = "Each rule can have at most five match values across all conditions."

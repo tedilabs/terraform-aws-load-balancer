@@ -224,7 +224,8 @@ resource "aws_lb_listener_rule" "this" {
         for_each = condition.value.type == "HOST" ? ["go"] : []
 
         content {
-          values = condition.value.values
+          values       = try(condition.value.values, null)
+          regex_values = try(condition.value.regex_values, null)
         }
       }
 
@@ -241,7 +242,8 @@ resource "aws_lb_listener_rule" "this" {
 
         content {
           http_header_name = condition.value.name
-          values           = condition.value.values
+          values           = try(condition.value.values, null)
+          regex_values     = try(condition.value.regex_values, null)
         }
       }
 
@@ -249,7 +251,8 @@ resource "aws_lb_listener_rule" "this" {
         for_each = condition.value.type == "PATH" ? ["go"] : []
 
         content {
-          values = condition.value.values
+          values       = try(condition.value.values, null)
+          regex_values = try(condition.value.regex_values, null)
         }
       }
 
