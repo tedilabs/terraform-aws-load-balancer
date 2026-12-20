@@ -63,7 +63,7 @@ output "mtls" {
 }
 
 output "default_action" {
-  description = "The default action for traffic on this listener. Default action apply to traffic that does not meet the conditions of rules on your listener."
+  description = "The default action for traffic on this listener. The default action applies to traffic that does not match any listener rule."
   value = {
     type = var.default_action_type
     forward = (var.default_action_type == "FORWARD"

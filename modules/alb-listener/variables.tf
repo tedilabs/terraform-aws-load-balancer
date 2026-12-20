@@ -83,7 +83,7 @@ variable "mtls" {
 }
 
 variable "default_action_type" {
-  description = "(Required) The type of default routing action. Default action apply to traffic that does not meet the conditions of rules on your listener. Rules can be configured after the listener is created. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`."
+  description = "(Required) The type of default routing action. The default action applies to traffic that does not match any listener rule. Rules can be configured after the listener is created. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`."
   type        = string
   nullable    = false
 
