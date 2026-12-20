@@ -61,10 +61,11 @@ output "protocol_version" {
 output "targets" {
   description = "A set of targets in the target group."
   value = [
-    for target in aws_lb_target_group_attachment.this : {
-      ip_address  = target.target_id
-      port        = target.port
-      is_external = target.availability_zone == "all"
+    for key, target in aws_lb_target_group_attachment.this : {
+      ip_address        = target.target_id
+      port              = target.port
+      availability_zone = target.availability_zone
+      is_external       = local.targets[key].is_external
     }
   ]
 }

@@ -32,19 +32,18 @@ locals {
     ipv6 = compact([data.aws_vpc.this.ipv6_cidr_block])
   }
 
-  targets = [
-    for target in var.targets : {
-      key        = target.key
-      ip_address = target.ip_address
-      port       = coalesce(target.port, var.port)
-
-      # INFO: Targets outside the VPC must be registered with `availability_zone = "all"`.
-      az = anytrue([
+  targets = {
+    for target in var.targets :
+    (target.key != null ? target.key : target.ip_address) => {
+      ip_address        = target.ip_address
+      port              = coalesce(target.port, var.port)
+      availability_zone = target.availability_zone
+      is_external = !anytrue([
         for cidr in local.vpc_cidrs[strcontains(target.ip_address, ":") ? "ipv6" : "ipv4"] :
         cidrhost(cidr, 0) == cidrhost("${target.ip_address}/${split("/", cidr)[1]}", 0)
-      ]) ? null : "all"
+      ])
     }
-  ]
+  }
 }
 
 
@@ -164,16 +163,26 @@ resource "aws_lb_target_group" "this" {
 # INFO: Not supported attributes
 # - `quic_server_id`
 resource "aws_lb_target_group_attachment" "this" {
-  for_each = {
-    for target in local.targets :
-    (target.key != null ? target.key : target.ip_address) => target
-  }
+  for_each = local.targets
 
   region = var.region
 
   target_group_arn = aws_lb_target_group.this.arn
 
-  target_id         = each.value.ip_address
-  port              = each.value.port
-  availability_zone = each.value.az
+  target_id = each.value.ip_address
+  port      = each.value.port
+  availability_zone = (each.value.is_external
+    ? coalesce(each.value.availability_zone, "all")
+    : null
+  )
+
+  lifecycle {
+    precondition {
+      condition = (each.value.is_external && var.load_balancing.cross_zone_strategy == "DISABLED"
+        ? can(regex("^[a-z0-9-]+-[0-9]+[a-z]$", each.value.availability_zone))
+        : each.value.availability_zone == null
+      )
+      error_message = "Provide an Availability Zone name only for external IP targets with cross-zone load balancing disabled. Omit `availability_zone` for all other targets."
+    }
+  }
 }
