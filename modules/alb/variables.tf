@@ -80,10 +80,10 @@ variable "default_security_group" {
       (Optional) `prefix_lists` - The prefix list IDs to allow.
       (Optional) `security_groups` - The destination security group IDs to allow.
       (Optional) `self` - Whether the security group itself will be added as a destination to this egress rule.
-    (Optional) `listener_ingress_ipv4_cidrs` - A list of IPv4 CIDR ranges to allow on the listener port. Defaults to `[]`."
-    (Optional) `listener_ingress_ipv6_cidrs` - A list of IPv6 CIDR ranges to allow on the listener port. Defaults to `[]`."
-    (Optional) `listener_ingress_prefix_lists` - A list of prefix list IDs for AWS services to allow on the listener port. Defaults to `[]`."
-    (Optional) `listener_ingress_security_groups` - A list of security group IDs to allow on the listener port. Defaults to `[]`."
+    (Optional) `listener_ingress_ipv4_cidrs` - A list of IPv4 CIDR ranges to allow on the listener port. Defaults to `[]`.
+    (Optional) `listener_ingress_ipv6_cidrs` - A list of IPv6 CIDR ranges to allow on the listener port. Defaults to `[]`.
+    (Optional) `listener_ingress_prefix_lists` - A list of prefix list IDs for AWS services to allow on the listener port. Defaults to `[]`.
+    (Optional) `listener_ingress_security_groups` - A list of security group IDs to allow on the listener port. Defaults to `[]`.
   EOF
   type = object({
     enabled     = optional(bool, true)
@@ -243,7 +243,7 @@ variable "tls_negotiation_headers_enabled" {
 
 variable "xff_header" {
   description = <<EOF
-  (Optional) The configuration for . `xff_header` block as defined below.
+  (Optional) Configuration for the `X-Forwarded-For` request header. The `xff_header` block supports the following settings.
     (Optional) `mode` - How the load balancer modifies the `X-Forwarded-For` header in the HTTP request before sending the request to the target. Valid values are `APPEND`, `PRESERVE`, `REMOVE`. Defaults to `APPEND`.
       `APPEND` - The load balancer appends the IP address of the client to the `X-Forwarded-For` header.
       `PRESERVE` - The load balancer preserves the original IP address of the client.
