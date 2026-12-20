@@ -31,6 +31,10 @@ variable "ip_address_type" {
     condition     = contains(["IPV4", "IPV6"], var.ip_address_type)
     error_message = "Valid values are `IPV4` or `IPV6`."
   }
+  validation {
+    condition     = !contains(["QUIC", "TCP_QUIC"], var.protocol) || var.ip_address_type == "IPV4"
+    error_message = "QUIC and TCP_QUIC require an IPv4 target group."
+  }
 }
 
 variable "port" {
@@ -63,7 +67,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
     (Optional) `port` - The port on which targets receive traffic.
-    (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
+    (Optional) `quic_server` - Required only for `QUIC` and `TCP_QUIC`. Use `0x` followed by 16 lowercase hexadecimal digits. Assign a unique ID across all target groups on the listener. This module checks uniqueness within this group only.
   EOF
   type = set(object({
     ip_address  = string
@@ -75,11 +79,18 @@ variable "targets" {
 
   validation {
     condition = alltrue([
-      for target in var.targets :
-      target.quic_server != null
-      if contains(["QUIC", "TCP_QUIC"], var.protocol)
+      for target in var.targets : (contains(["QUIC", "TCP_QUIC"], var.protocol)
+        ? can(regex("^0x[0-9a-f]{16}$", target.quic_server))
+        : target.quic_server == null
+      )
     ])
-    error_message = "The `quic_server` value is required when the target group protocol is `QUIC` or `TCP_QUIC`."
+    error_message = "Set `quic_server` to 0x followed by 16 lowercase hexadecimal digits for QUIC and TCP_QUIC. Omit it for all other protocols."
+  }
+  validation {
+    condition = !contains(["QUIC", "TCP_QUIC"], var.protocol) || length(distinct([
+      for target in var.targets : target.quic_server
+    ])) == length(var.targets)
+    error_message = "Each QUIC target must have a unique `quic_server` ID."
   }
 }
 
