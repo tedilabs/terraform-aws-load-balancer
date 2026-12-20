@@ -63,7 +63,7 @@ output "targets" {
   value = [
     for target in aws_lb_target_group_attachment.this : {
       instance = target.target_id
-      port     = target.port
+      port     = coalesce(target.port, var.port)
     }
   ]
 }

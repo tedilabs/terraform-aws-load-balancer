@@ -59,7 +59,7 @@ output "targets" {
     for target in aws_lb_target_group_attachment.this : merge(
       {
         instance = target.target_id
-        port     = target.port
+        port     = coalesce(target.port, var.port)
       },
       (contains(["QUIC", "TCP_QUIC"], var.protocol)
         ? {
