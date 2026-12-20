@@ -63,7 +63,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Optional) `key` - Unique Terraform attachment key known during planning. Defaults to `ip_address`. Set it when the target is created in the same plan. Changing an existing key changes its state address, so move the attachment state before applying.
     (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
-    (Optional) `port` - The port on which targets receive traffic.
+    (Optional) `port` - The port on which this target receives traffic. To register the same target on multiple ports, give each additional registration a distinct `key`. Leave the original registration unkeyed to retain its existing address.
     (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
   EOF
   type = set(object({
@@ -82,6 +82,13 @@ variable "targets" {
       if contains(["QUIC", "TCP_QUIC"], var.protocol)
     ])
     error_message = "The `quic_server` value is required when the target group protocol is `QUIC` or `TCP_QUIC`."
+  }
+
+  validation {
+    condition = length(distinct([
+      for target in var.targets : jsonencode([target.ip_address, coalesce(target.port, var.port)])
+    ])) == length(var.targets)
+    error_message = "Each target and port combination must be unique, even when using different attachment keys."
   }
 }
 

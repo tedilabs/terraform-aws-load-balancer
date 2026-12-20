@@ -76,7 +76,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Optional) `key` - Unique Terraform attachment key known during planning. Defaults to `instance`. Set it when the target is created in the same plan. Changing an existing key changes its state address, so move the attachment state before applying.
     (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `alb-ip-target-group` module for Amazon ECS services that use the `awsvpc` network mode.
-    (Optional) `port` - The port on which targets receive traffic.
+    (Optional) `port` - The port on which this target receives traffic. To register the same target on multiple ports, give each additional registration a distinct `key`. Leave the original registration unkeyed to retain its existing address.
   EOF
   type = set(object({
     key      = optional(string)
@@ -85,6 +85,13 @@ variable "targets" {
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = length(distinct([
+      for target in var.targets : jsonencode([target.instance, coalesce(target.port, var.port)])
+    ])) == length(var.targets)
+    error_message = "Each target and port combination must be unique, even when using different attachment keys."
+  }
 }
 
 variable "deregistration_delay" {
