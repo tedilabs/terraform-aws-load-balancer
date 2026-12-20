@@ -23,7 +23,7 @@ module "security_group" {
     var.default_security_group.ingress_rules,
     [
       for listener in var.listeners : {
-        id          = "listener-${listener.port}"
+        id          = "listener-${tonumber(listener.port)}"
         description = "Default rule for the load balancer listener."
         protocol    = "tcp"
         from_port   = listener.port
