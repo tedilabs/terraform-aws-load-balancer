@@ -59,11 +59,9 @@ locals {
 ###################################################
 
 # INFO: Not supported attributes
-# - `customer_owned_ipv4_pool`
 # - `dns_record_client_routing_policy`
 # - `enforce_security_group_inbound_rules_on_private_link_traffic`
 # - `subnets`
-# TODO: `customer_owned_ipv4_pool` (ALB Only)
 resource "aws_lb" "this" {
   region = var.region
 
@@ -72,6 +70,8 @@ resource "aws_lb" "this" {
   load_balancer_type = lower(local.load_balancer_type)
   internal           = !var.is_public
   ip_address_type    = lower(var.ip_address_type)
+
+  customer_owned_ipv4_pool = var.customer_owned_ipv4_pool
 
   dynamic "subnet_mapping" {
     for_each = local.enabled_network_mapping
