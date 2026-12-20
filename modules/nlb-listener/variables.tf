@@ -129,6 +129,16 @@ variable "tcp_idle_timeout" {
   }
 }
 
+variable "timeouts" {
+  description = "(Optional) Timeouts for creating and updating the listener. Omitted operations use the AWS provider defaults."
+  type = object({
+    create = optional(string)
+    update = optional(string)
+  })
+  default  = null
+  nullable = true
+}
+
 variable "tags" {
   description = "(Optional) A map of tags to add to all resources."
   type        = map(string)

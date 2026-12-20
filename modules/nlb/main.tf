@@ -187,6 +187,8 @@ module "listener" {
     target_group = each.value.target_group
   }
 
+  timeouts = var.listener_timeouts
+
   resource_group = {
     enabled = false
   }

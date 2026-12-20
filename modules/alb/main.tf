@@ -192,6 +192,8 @@ module "listener" {
   rename_tls_request_headers     = each.value.rename_tls_request_headers
 
 
+  timeouts = var.listener_timeouts
+
   resource_group = {
     enabled = false
   }
