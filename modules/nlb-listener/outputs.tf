@@ -77,6 +77,18 @@ output "default_action" {
   }
 }
 
+output "ip_address_rules" {
+  description = "IP address rules keyed by the source IP family."
+  value = {
+    for family, rule in aws_lb_listener_rule.this :
+    family => {
+      arn          = rule.arn
+      priority     = rule.priority
+      target_group = rule.action[0].target_group_arn
+    }
+  }
+}
+
 output "tcp_idle_timeout" {
   description = "The number of seconds before the listener determines that the TCP connection is idle and closes it."
   value       = aws_lb_listener.this.tcp_idle_timeout_seconds
