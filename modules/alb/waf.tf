@@ -9,4 +9,8 @@ resource "aws_wafv2_web_acl_association" "this" {
 
   resource_arn = aws_lb.this.arn
   web_acl_arn  = var.waf.web_acl
+
+  timeouts {
+    create = var.waf.association_create_timeout
+  }
 }
