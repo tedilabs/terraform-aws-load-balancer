@@ -94,6 +94,7 @@ output "attributes" {
     cross_zone_load_balancing_enabled           = aws_lb.this.enable_cross_zone_load_balancing
     deletion_protection_enabled                 = aws_lb.this.enable_deletion_protection
     route53_resolver_availability_zone_affinity = var.route53_resolver_availability_zone_affinity
+    secondary_ips_auto_assigned_per_subnet      = aws_lb.this.secondary_ips_auto_assigned_per_subnet
   }
 }
 

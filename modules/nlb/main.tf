@@ -127,9 +127,10 @@ resource "aws_lb" "this" {
 
 
   ## Attributes
-  dns_record_client_routing_policy = local.route53_resolver_availability_zone_affinity[var.route53_resolver_availability_zone_affinity]
-  enable_cross_zone_load_balancing = var.cross_zone_load_balancing_enabled
-  enable_deletion_protection       = var.deletion_protection_enabled
+  dns_record_client_routing_policy       = local.route53_resolver_availability_zone_affinity[var.route53_resolver_availability_zone_affinity]
+  enable_cross_zone_load_balancing       = var.cross_zone_load_balancing_enabled
+  enable_deletion_protection             = var.deletion_protection_enabled
+  secondary_ips_auto_assigned_per_subnet = var.secondary_ips_auto_assigned_per_subnet
 
 
   timeouts {
