@@ -78,10 +78,13 @@ output "attributes" {
       connection_termination_enabled = aws_lb_target_group.this.connection_termination
       draining_interval              = tonumber(aws_lb_target_group.this.deregistration_delay)
     }
-    on_unhealthy = {
-      connection_termination_enabled = aws_lb_target_group.this.target_health_state[0].enable_unhealthy_connection_termination
-      draining_interval              = tonumber(aws_lb_target_group.this.target_health_state[0].unhealthy_draining_interval)
-    }
+    on_unhealthy = (contains(["TCP", "TLS"], var.protocol)
+      ? {
+        connection_termination_enabled = aws_lb_target_group.this.target_health_state[0].enable_unhealthy_connection_termination
+        draining_interval              = tonumber(aws_lb_target_group.this.target_health_state[0].unhealthy_draining_interval)
+      }
+      : null
+    )
     load_balancing = {
       cross_zone_strategy = var.load_balancing.cross_zone_strategy
       stickiness = {

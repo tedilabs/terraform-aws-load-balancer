@@ -61,12 +61,12 @@ resource "aws_lb_target_group" "this" {
   )
 
   dynamic "target_health_state" {
-    for_each = !contains(["QUIC", "UDP", "TCP_UDP"], var.protocol) ? ["go"] : []
+    for_each = contains(["TCP", "TLS"], var.protocol) ? ["go"] : []
 
     content {
-      enable_unhealthy_connection_termination = var.on_unhealthy.connection_termination_enabled
-      unhealthy_draining_interval = (!var.on_unhealthy.connection_termination_enabled
-        ? var.on_unhealthy.draining_interval
+      enable_unhealthy_connection_termination = coalesce(var.on_unhealthy.connection_termination_enabled, true)
+      unhealthy_draining_interval = (var.on_unhealthy.connection_termination_enabled == false
+        ? coalesce(var.on_unhealthy.draining_interval, 0)
         : null
       )
     }

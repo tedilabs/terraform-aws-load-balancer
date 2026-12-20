@@ -107,19 +107,26 @@ variable "on_deregistration" {
 
 variable "on_unhealthy" {
   description = <<EOF
-  (Optional) A configuration for how Network Load Balancer handles existing connections on target unhealthy events. `on_unhealthy` as defined below.
+  (Optional) A configuration for how Network Load Balancer handles existing connections on target unhealthy events. Only supported for `TCP` and `TLS`. `on_unhealthy` as defined below.
     (Optional) `connection_termination_enabled` - Whether to terminate connections to unhealthy targets. If `false`, maintains existing connections to unhealthy targets. No new connections are accepted. Required if the load balancer has ARC zonal shift integration enabled and cross-zone load balancing is applied. Defaults to `true`.
     (Optional) `draining_interval` - A grace period to maintain unhealthy targets in an unhealthy draining state. This state protects targets from automatic deregistration enforced on unhealthy targets if the target group is associated with an Auto Scaling group, or Elastic Container Service. Valid values are `0` to `360000`. Defaults to `0`.
   EOF
   type = object({
-    connection_termination_enabled = optional(bool, true)
-    draining_interval              = optional(number, 0)
+    connection_termination_enabled = optional(bool)
+    draining_interval              = optional(number)
   })
   default  = {}
   nullable = false
 
   validation {
-    condition = alltrue([
+    condition = contains(["TCP", "TLS"], var.protocol) || alltrue([
+      var.on_unhealthy.connection_termination_enabled == null,
+      var.on_unhealthy.draining_interval == null,
+    ])
+    error_message = "`on_unhealthy` settings are supported only for TCP and TLS target groups."
+  }
+  validation {
+    condition = var.on_unhealthy.draining_interval == null || alltrue([
       var.on_unhealthy.draining_interval >= 0,
       var.on_unhealthy.draining_interval <= 360000,
     ])
