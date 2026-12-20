@@ -27,6 +27,18 @@ data "aws_subnet" "this" {
   region = var.region
 
   id = each.value.subnet
+
+  lifecycle {
+    precondition {
+      condition     = contains(data.aws_availability_zones.available.zone_ids, each.key)
+      error_message = "The Availability Zone ID `${each.key}` in `network_mapping` is not available in this region."
+    }
+
+    postcondition {
+      condition     = self.availability_zone_id == each.key
+      error_message = "The subnet mapped to `${each.key}` belongs to Availability Zone `${self.availability_zone_id}`."
+    }
+  }
 }
 
 locals {
