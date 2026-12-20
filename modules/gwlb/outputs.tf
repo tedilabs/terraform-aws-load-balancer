@@ -62,7 +62,7 @@ output "attributes" {
 }
 
 output "listeners" {
-  description = "Listeners of the load balancer."
+  description = "The Gateway Load Balancer listener. The map key and `port` represent the GENEVE encapsulation port used for appliance traffic."
   value = length(var.listeners) > 0 ? {
     (var.listeners[0].port) = {
       id   = aws_lb_listener.this[0].id
