@@ -123,7 +123,6 @@ resource "aws_lb" "this" {
 # - `port`
 # - `protocol`
 # - `ssl_policy`
-# - `tags`
 resource "aws_lb_listener" "this" {
   count = length(var.listeners) > 0 ? 1 : 0
 
@@ -135,4 +134,12 @@ resource "aws_lb_listener" "this" {
     type             = "forward"
     target_group_arn = var.listeners[0].target_group
   }
+
+  tags = merge(
+    {
+      "Name" = "${local.metadata.name}/GENEVE:${var.listeners[0].port}"
+    },
+    local.module_tags,
+    var.tags,
+  )
 }
