@@ -21,8 +21,6 @@ data "aws_subnet" "default" {
 
 module "alb" {
   source = "../../modules/alb"
-  # v2.0.0 supports the waf object. Keep only the listener on port 8080 with
-  # that release because Terraform cannot infer a common type for both rule sets.
   # source  = "tedilabs/load-balancer/aws//modules/alb"
   # version = "~> 2.0.0"
 
