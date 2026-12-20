@@ -74,7 +74,7 @@ variable "protocol_version" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Required) `instance` - The EC2 instance ID, for example `i-0123456789abcdef0`. For Amazon ECS services using the `awsvpc` network mode, use the `alb-ip-target-group` module.
+    (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `alb-ip-target-group` module for Amazon ECS services that use the `awsvpc` network mode.
     (Optional) `port` - The port on which targets receive traffic.
   EOF
   type = set(object({
