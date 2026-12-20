@@ -59,6 +59,21 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 - [GWLB with IP Target Group](./examples/gwlb-with-ip-target-group)
 
 
+## Telemetry
+
+All modules enable telemetry by default to help maintainers understand module usage. The telemetry provider sends events to PostHog at `https://us.i.posthog.com`. Events include the module package, version and name. Depending on the environment, collectors can also include machine details, hostname, public IP address, Git remote and commit, GitHub account and workflow details, HCP Terraform workspace information and tool versions.
+
+If your environment does not allow this collection, disable it in each module call before running Terraform.
+
+```hcl
+telemetry = {
+  enabled = false
+}
+```
+
+To disable individual collectors, set the corresponding options, such as `capture_github` or `capture_network`, to `false`. Pseudonymization is off by default. Enabling `pseudonymization_enabled` masks selected identifiers but leaves the public IP address unchanged. See the [telemetry provider's collected metadata](https://registry.terraform.io/providers/tedilabs/telemetry/latest/docs/guides/collected-metadata) for details.
+
+
 ## Self Promotion
 
 Like this project? Follow the repository on [GitHub](https://github.com/tedilabs/terraform-aws-load-balancer). And if you're feeling especially charitable, follow **[posquit0](https://github.com/posquit0)** on GitHub.
