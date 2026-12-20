@@ -36,8 +36,16 @@ variable "ip_address_type" {
 }
 
 variable "vpc_id" {
-  description = "(Required) The ID of the VPC which the load balancer belongs to."
+  description = "(Required) The ID of the VPC which the load balancer belongs to. All subnets in `network_mapping` must belong to this VPC."
   type        = string
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for subnet in data.aws_subnet.this : subnet.vpc_id == var.vpc_id
+    ])
+    error_message = "All subnets in `network_mapping` must belong to `vpc_id`."
+  }
 }
 
 variable "network_mapping" {
