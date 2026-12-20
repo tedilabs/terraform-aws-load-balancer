@@ -279,7 +279,7 @@ variable "listeners" {
       (Optional) `advertise_trust_store_ca_names` - Whether trust-store CA certificate names are advertised. Defaults to `false`.
     (Required) `default_action_type` - The type of default routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
     (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action.
-    (Optional) `rules` - The rules that you define for the listener determine how the load balancer routes requests to the targets in one or more target groups.
+    (Optional) `rules` - A list of routing rules. Each rule uses the `rules` schema of the `alb-listener` module. Listeners can omit rules or combine different actions and conditions.
     (Optional) `overwrite_response_headers` - A configuration to overwrite response headers on the listener. Valid for both `HTTP` and `HTTPS` protocol. If the HTTP response from your load balancer's target already includes a header, the load balancer will overwrite it with the configured value. `overwrite_response_headers` as defined below.
       (Optional) `strict_transport_security` - Value for the `Strict-Transport-Security` response header. Informs browsers that the site should only be accessed using HTTPS, and that any future attempts to access it using HTTP should automatically be converted to HTTPS.
       (Optional) `content_security_policy` - Value for the `Content-Security-Policy` response header. Specify restrictions enforced by the browser to help minimize the risk of certain types of security threats.
@@ -296,61 +296,20 @@ variable "listeners" {
     (Optional) `rename_mtls_request_headers` - A map from original mTLS request header names (case-sensitive) to replacement names. Leave this map empty unless `protocol` is `HTTPS` and `mtls.mode` is `PASSTHROUGH` or `VERIFY`. In `PASSTHROUGH` mode, the load balancer sends `X-Amzn-Mtls-Clientcert`. In `VERIFY` mode, it sends `X-Amzn-Mtls-Clientcert-Serial-Number`, `X-Amzn-Mtls-Clientcert-Issuer`, `X-Amzn-Mtls-Clientcert-Subject`, `X-Amzn-Mtls-Clientcert-Validity`, and `X-Amzn-Mtls-Clientcert-Leaf`. Unspecified headers keep their default names.
     (Optional) `rename_tls_request_headers` - A map to rename the TLS context request headers that the load balancer forwards to targets. Only valid when `protocol` is `HTTPS`. Each key is the original AWS TLS header name (case-sensitive), and each value is the renamed header name. Supported keys are `X-Amzn-Tls-Version` and `X-Amzn-Tls-Cipher-Suite`. Headers not specified keep their default name.
   EOF
-  type = list(object({
-    port     = number
-    protocol = string
-    tls = optional(object({
-      certificate             = optional(string)
-      additional_certificates = optional(set(string), [])
-      security_policy         = optional(string, "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09")
-    }), {})
-    mtls = optional(object({
-      mode                             = optional(string, "OFF")
-      trust_store                      = optional(string)
-      ignore_client_certificate_expiry = optional(bool, false)
-      advertise_trust_store_ca_names   = optional(bool, false)
-    }), {})
-    default_action_type = string
-    default_action_parameters = optional(object({
-      status_code  = optional(number, 503)
-      content_type = optional(string, "text/plain")
-      data         = optional(string, "")
-
-      protocol = optional(string, "#{protocol}")
-      host     = optional(string, "#{host}")
-      port     = optional(string, "#{port}")
-      path     = optional(string, "/#{path}")
-      query    = optional(string, "#{query}")
-
-      target_group = optional(string)
-
-      targets = optional(list(object({
-        target_group = string
-        weight       = optional(number, 1)
-      })), [])
-      stickiness_duration = optional(number, 0)
-    }), {})
-    rules = optional(any, {})
-    overwrite_response_headers = optional(object({
-      strict_transport_security = optional(string)
-      content_security_policy   = optional(string)
-      x_content_type_options    = optional(string)
-      x_frame_options           = optional(string)
-      cors = optional(object({
-        allow_origin      = optional(string)
-        allow_methods     = optional(string)
-        allow_headers     = optional(string)
-        allow_credentials = optional(string)
-        expose_headers    = optional(string)
-        max_age           = optional(string)
-      }), {})
-    }), {})
-    server_response_header_enabled = optional(bool, false)
-    rename_mtls_request_headers    = optional(map(string), {})
-    rename_tls_request_headers     = optional(map(string), {})
-  }))
+  # A typed list would force all listeners to share a single rule shape.
+  # The listener module applies the types and defaults to each listener separately.
+  type     = any
   default  = []
   nullable = false
+
+  validation {
+    condition = !can(keys(var.listeners)) && can([
+      for listener in var.listeners : [
+        tonumber(listener.port), listener.protocol, listener.default_action_type
+      ]
+    ])
+    error_message = "`listeners` must be a list of objects with `port`, `protocol`, and `default_action_type`."
+  }
 }
 
 variable "timeouts" {
