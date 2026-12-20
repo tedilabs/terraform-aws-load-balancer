@@ -83,6 +83,11 @@ output "access_log" {
   value       = var.access_log
 }
 
+output "connection_log" {
+  description = "The configuration for connection logs of the load balancer."
+  value       = var.connection_log
+}
+
 output "waf" {
   description = "The WAF configuration for the load balancer."
   value = {
