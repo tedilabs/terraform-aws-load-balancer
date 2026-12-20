@@ -25,7 +25,7 @@ variable "vpc_id" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Required) `instance` - This is the Instance ID for an instance, or the container ID for an ECS container.
+    (Required) `instance` - The EC2 instance ID, for example `i-0123456789abcdef0`. To register an appliance by IP address, use the `gwlb-ip-target-group` module.
   EOF
   type = set(object({
     instance = string
