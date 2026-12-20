@@ -82,6 +82,15 @@ resource "aws_lb" "this" {
   }
 
 
+  dynamic "minimum_load_balancer_capacity" {
+    for_each = var.minimum_capacity_units[*]
+
+    content {
+      capacity_units = minimum_load_balancer_capacity.value
+    }
+  }
+
+
   ## Access Control
   security_groups = local.security_groups
 

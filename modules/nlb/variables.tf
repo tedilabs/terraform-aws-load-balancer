@@ -227,6 +227,18 @@ variable "listeners" {
   nullable = false
 }
 
+variable "minimum_capacity_units" {
+  description = "(Optional) The minimum number of load balancer capacity units to reserve. If omitted, no capacity is reserved. Reserved capacity incurs additional charges."
+  type        = number
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.minimum_capacity_units == null ? true : var.minimum_capacity_units > 0 && floor(var.minimum_capacity_units) == var.minimum_capacity_units
+    error_message = "`minimum_capacity_units` must be a positive integer."
+  }
+}
+
 variable "timeouts" {
   description = "(Optional) How long to wait for the load balancer to be created/updated/deleted."
   type = object({
