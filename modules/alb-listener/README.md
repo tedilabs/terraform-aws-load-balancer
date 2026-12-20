@@ -39,7 +39,7 @@ This module creates following resources.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_default_action_type"></a> [default\_action\_type](#input\_default\_action\_type) | (Required) The type of default routing action. Default action apply to traffic that does not meet the conditions of rules on your listener. Rules can be configured after the listener is created. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`. | `string` | n/a | yes |
+| <a name="input_default_action_type"></a> [default\_action\_type](#input\_default\_action\_type) | (Required) The type of default routing action. The default action applies to traffic that does not match any listener rule. Rules can be configured after the listener is created. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`. | `string` | n/a | yes |
 | <a name="input_load_balancer"></a> [load\_balancer](#input\_load\_balancer) | (Required) The ARN of the application load balancer to add the listener. | `string` | n/a | yes |
 | <a name="input_port"></a> [port](#input\_port) | (Required) The number of port on which the listener of load balancer is listening. | `number` | n/a | yes |
 | <a name="input_protocol"></a> [protocol](#input\_protocol) | (Required) The protocol for connections from clients to the load balancer. Valid values are `HTTP` and `HTTPS`. | `string` | n/a | yes |
@@ -62,7 +62,7 @@ This module creates following resources.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_arn"></a> [arn](#output\_arn) | The Amazon Resource Name (ARN) of the listener. |
-| <a name="output_default_action"></a> [default\_action](#output\_default\_action) | The default action for traffic on this listener. Default action apply to traffic that does not meet the conditions of rules on your listener. |
+| <a name="output_default_action"></a> [default\_action](#output\_default\_action) | The default action for traffic on this listener. The default action applies to traffic that does not match any listener rule. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the listener. |
 | <a name="output_mtls"></a> [mtls](#output\_mtls) | The mTLS configurations of the listener. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the listener. |
