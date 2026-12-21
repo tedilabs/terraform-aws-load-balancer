@@ -70,7 +70,7 @@ variable "default_action_parameters" {
     (Optional) `targets` - A list of target configurations to route traffic. To route to a single target group, use `default_action_type` as `FORWARD`. Only supported if `default_action_type` is `WEIGHTED_FORWARD`. Each item of `targets` block as defined below.
       (Required) `target_group` - The ARN of the target group to which to route traffic.
       (Optional) `weight` - The weight to use routing traffic to `target_group`. Valid value is `0` to `999`. Defaults to `1`.
-    (Optional) `stickiness_duration` - The duration of the session, in seconds, during which requests from a client should be routed to the same target group. Individual target stickiness is a configuration of the target group. Valid values are from `0` to `604800` (7 days). Specify `0` to disable stickiness. Defaults to `0`. Only supported if `default_action_type` is `WEIGHTED_FORWARD` and `protocol` is not `TLS`.
+    (Optional) `stickiness_duration` - The duration of target group stickiness, in seconds. Only supported if `default_action_type` is `WEIGHTED_FORWARD` and `protocol` is not `TLS`. Valid values are `0` to `604800`. Set to `0` to disable stickiness. Defaults to `0`.
   EOF
   type = object({
     target_group = optional(string)
