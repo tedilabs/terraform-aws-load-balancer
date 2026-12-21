@@ -205,6 +205,7 @@ variable "listeners" {
   (Optional) A list of listener configurations of the network load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
     (Required) `port` - The number of port on which the listener of load balancer is listening.
     (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. This module does not support enabling IPv6 source NAT prefixes. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
+    (Optional) `tcp_idle_timeout` - The number of seconds before the listener determines that the TCP connection is idle and closes it. Only supported if `protocol` is `TCP`. Valid values are `60` to `6000`. Defaults to `350`.
     (Required) `default_action_type` - The type of default routing action. Valid values are `FORWARD` and `WEIGHTED_FORWARD`.
     (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action. `default_action_parameters` block as defined below.
       (Optional) `target_group` - The ARN of the target group to which to route traffic. Required if `default_action_type` is `FORWARD`.
@@ -221,6 +222,7 @@ variable "listeners" {
   type = list(object({
     port                = number
     protocol            = string
+    tcp_idle_timeout    = optional(number)
     default_action_type = string
     default_action_parameters = optional(object({
       target_group = optional(string)
@@ -240,6 +242,14 @@ variable "listeners" {
   }))
   default  = []
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for listener in var.listeners :
+      listener.tcp_idle_timeout == null || listener.protocol == "TCP"
+    ])
+    error_message = "`tcp_idle_timeout` is only supported for TCP listeners."
+  }
 
   validation {
     condition = alltrue([
