@@ -32,15 +32,43 @@ run "single_target" {
   }
 }
 
-run "weighted_targets" {
+run "default_actions" {
   command = plan
 
   variables {
-    listeners = [{ port = 80, protocol = "TCP", targets = [{ target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", weight = 90 }, { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/0123456789abcdef", weight = 10 }], stickiness_duration = 120 }]
+    listeners = [
+      {
+        port                      = 80
+        protocol                  = "TCP"
+        default_action_type       = "FORWARD"
+        default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }
+      },
+      {
+        port                = 8080
+        protocol            = "TCP"
+        default_action_type = "WEIGHTED_FORWARD"
+        default_action_parameters = {
+          targets = [
+            { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", weight = 90 },
+            { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/fedcba9876543210", weight = 10 },
+          ]
+          stickiness_duration = 120
+        }
+      },
+    ]
   }
 
   assert {
-    condition     = output.listeners["80"].default_action.weighted_forward.targets[0].weight == 90 && output.listeners["80"].default_action.weighted_forward.targets[1].weight == 10 && output.listeners["80"].default_action.weighted_forward.stickiness.duration == 120
+    condition     = output.listeners["80"].default_action.forward.target_group.name == "blue"
+    error_message = "Expected the forward action to use the blue target group."
+  }
+
+  assert {
+    condition = (
+      output.listeners["8080"].default_action.weighted_forward.targets[0].weight == 90 &&
+      output.listeners["8080"].default_action.weighted_forward.targets[1].weight == 10 &&
+      output.listeners["8080"].default_action.weighted_forward.stickiness.duration == 120
+    )
     error_message = "Expected a weighted split with stickiness."
   }
 }
@@ -49,7 +77,30 @@ run "conflicting_targets" {
   command = plan
 
   variables {
-    listeners = [{ port = 80, protocol = "TCP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", targets = [{ target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", weight = 90 }, { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/0123456789abcdef", weight = 10 }] }]
+    listeners = [{
+      port                      = 80
+      protocol                  = "TCP"
+      target_group              = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef"
+      default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/fedcba9876543210" }
+    }]
+  }
+
+  expect_failures = [var.listeners]
+}
+
+run "conflicting_action_parameters" {
+  command = plan
+
+  variables {
+    listeners = [{
+      port                = 80
+      protocol            = "TCP"
+      default_action_type = "FORWARD"
+      default_action_parameters = {
+        target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef"
+        targets      = [{ target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/fedcba9876543210" }]
+      }
+    }]
   }
 
   expect_failures = [var.listeners]
@@ -59,7 +110,16 @@ run "unsupported_stickiness" {
   command = plan
 
   variables {
-    listeners = [{ port = 80, protocol = "TCP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", stickiness_duration = 120 }]
+    listeners = [{
+      port                = 443
+      protocol            = "TLS"
+      tls                 = { certificate = "arn:aws:acm:us-east-1:123456789012:certificate/12345678-1234-1234-1234-123456789012" }
+      default_action_type = "WEIGHTED_FORWARD"
+      default_action_parameters = {
+        targets             = [{ target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }]
+        stickiness_duration = 120
+      }
+    }]
   }
 
   expect_failures = [var.listeners]
