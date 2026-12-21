@@ -263,6 +263,14 @@ variable "xff_header" {
   }
 }
 
+variable "oidc_client_secrets" {
+  description = "(Optional) A map of OIDC client secrets keyed by `client_secret_key`. **Warning:** Terraform stores the client secrets in the state."
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+  nullable    = false
+}
+
 variable "listeners" {
   description = <<EOF
   (Optional) A list of listener configurations of the application load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
@@ -277,6 +285,7 @@ variable "listeners" {
       (Optional) `trust_store` - The ARN of the Trust Store. Required when `mode` is `VERIFY`.
       (Optional) `ignore_client_certificate_expiry` - Whether client certificate expiry is ignored. Defaults to `false`. **Warning:** Setting this to `true` allows expired client certificates and weakens security guarantees. Use only when temporarily tolerating expired certificates during rotation.
       (Optional) `advertise_trust_store_ca_names` - Whether trust-store CA certificate names are advertised. Defaults to `false`.
+    (Optional) `default_authentication` - A configuration for authentication before the default routing action. Only valid when `protocol` is `HTTPS`. See the `default_authentication` variable of the `alb-listener` module.
     (Required) `default_action_type` - The type of default routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
     (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action.
     (Optional) `rules` - A list of rules for the listener. Each rule determines how the load balancer routes requests to the targets in one or more target groups. See the `rules` variable of the `alb-listener` module for details.
