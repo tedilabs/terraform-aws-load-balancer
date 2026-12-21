@@ -211,7 +211,7 @@ output "rules" {
 }
 
 output "overwrite_response_headers" {
-  description = "The response headers overwritten by the listener. Use `cors.allow_origin` for the allowed origin. The deprecated `cors.allow_origins` alias is retained until the next major release."
+  description = "The response headers overwritten by the listener. `cors.allow_origins` is a deprecated alias for `cors.allow_origin` until the next major release."
   value = {
     strict_transport_security = aws_lb_listener.this.routing_http_response_strict_transport_security_header_value
     content_security_policy   = aws_lb_listener.this.routing_http_response_content_security_policy_header_value
