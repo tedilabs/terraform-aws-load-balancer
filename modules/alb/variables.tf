@@ -119,7 +119,7 @@ variable "default_security_group" {
       })),
       [{
         id          = "default"
-        description = "Allow all outbound traffic."
+        description = "Allow all outbound IPv4 traffic."
         protocol    = "-1"
         from_port   = 1
         to_port     = 65535
