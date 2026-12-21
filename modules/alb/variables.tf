@@ -24,7 +24,7 @@ variable "is_public" {
 }
 
 variable "ip_address_type" {
-  description = "(Optional) The type of IP addresses used by the subnets for your load balancer. The possible values are `IPV4`, `DUALSTACK` and `DUALSTACK_WITHOUT_PUBLIC_IPV4`. Only internet-facing load balancers with IPv6-enabled subnets support `DUALSTACK_WITHOUT_PUBLIC_IPV4`. Defaults to `IPV4`."
+  description = "(Optional) The type of IP addresses used by the subnets for your load balancer. The possible values are `IPV4`, `DUALSTACK` and `DUALSTACK_WITHOUT_PUBLIC_IPV4`. `DUALSTACK_WITHOUT_PUBLIC_IPV4` requires `is_public` to be `true` and IPv6-enabled subnets. Defaults to `IPV4`."
   type        = string
   default     = "IPV4"
   nullable    = false
