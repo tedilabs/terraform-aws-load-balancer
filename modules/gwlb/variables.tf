@@ -60,8 +60,8 @@ variable "deletion_protection_enabled" {
 
 variable "listeners" {
   description = <<EOF
-  (Optional) A list of listener configurations of the gateway load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
-    (Required) `port` - The number of port on which the listener of load balancer is listening. Must be `6081`.
+  (Optional) The configuration for the Gateway Load Balancer listener. The listener receives IP traffic on all ports. `listeners` as defined below.
+    (Required) `port` - The GENEVE encapsulation port for traffic to appliances. Must be `6081`.
     (Required) `target_group` - The ARN of the target group to which to route traffic.
   EOF
   type = list(object({
@@ -74,6 +74,11 @@ variable "listeners" {
   validation {
     condition     = length(var.listeners) <= 1
     error_message = "The Gateway Load Balancer is limited to a single listener."
+  }
+
+  validation {
+    condition     = alltrue([for listener in var.listeners : listener.port == 6081])
+    error_message = "The GENEVE encapsulation port in `listeners` must be `6081`."
   }
 }
 
