@@ -1,5 +1,6 @@
 locals {
-  security_groups = concat(module.security_group[*].id, var.security_groups)
+  default_security_group_name = coalesce(var.default_security_group.name, local.metadata.name)
+  security_groups             = concat(module.security_group[*].id, var.security_groups)
 }
 
 
@@ -15,7 +16,10 @@ module "security_group" {
 
   region = var.region
 
-  name        = coalesce(var.default_security_group.name, local.metadata.name)
+  name = (var.default_security_group.description_hash_enabled
+    ? "${local.default_security_group_name}-${substr(sha256(var.default_security_group.description), 0, 12)}"
+    : local.default_security_group_name
+  )
   description = var.default_security_group.description
   vpc_id      = values(data.aws_subnet.this)[0].vpc_id
 
