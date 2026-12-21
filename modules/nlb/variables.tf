@@ -205,8 +205,8 @@ variable "listeners" {
   (Optional) A list of listener configurations of the network load balancer. Listeners listen for connection requests using their `protocol` and `port`. Each value of `listener` block as defined below.
     (Required) `port` - The number of port on which the listener of load balancer is listening.
     (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. This module does not support enabling IPv6 source NAT prefixes. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
-    (Required) `target_group` - Default target group ARN for traffic that matches no rule.
-    (Optional) `ip_address_rules` - Rules for a dual-stack NLB, keyed by source IP family (`IPV4` or `IPV6`). Each entry requires a unique numeric `priority` and a `target_group` ARN. Defaults to `{}`.
+    (Required) `target_group` - The ARN of the default target group for traffic that matches no rule.
+    (Optional) `ip_address_rules` - A map of listener rules for a dual-stack load balancer, keyed by source IP address type (`IPV4` or `IPV6`). Each rule requires a unique `priority` and a `target_group` ARN. Defaults to `{}`.
     (Optional) `tls` - The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
       (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
       (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.

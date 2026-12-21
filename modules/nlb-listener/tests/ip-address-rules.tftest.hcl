@@ -20,7 +20,7 @@ run "default_only" {
 
   assert {
     condition     = length(aws_lb_listener_rule.this) == 0 && length(data.aws_lb.this) == 0
-    error_message = "No rules should add no resources or lookups."
+    error_message = "An empty rule map must not create rules or look up the load balancer."
   }
 }
 

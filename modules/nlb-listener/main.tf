@@ -119,10 +119,6 @@ resource "aws_lb_listener_certificate" "this" {
 }
 
 
-###################################################
-# IP Address Rules for Network Load Balancer
-###################################################
-
 data "aws_lb" "this" {
   count = length(var.ip_address_rules) > 0 ? 1 : 0
 

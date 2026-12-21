@@ -78,7 +78,7 @@ output "default_action" {
 }
 
 output "ip_address_rules" {
-  description = "IP address rules keyed by the source IP family."
+  description = "A map of listener rules keyed by source IP address type."
   value = {
     for family, rule in aws_lb_listener_rule.this :
     family => {

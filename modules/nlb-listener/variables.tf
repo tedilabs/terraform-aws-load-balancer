@@ -119,8 +119,8 @@ variable "default_action_parameters" {
 
 variable "ip_address_rules" {
   description = <<EOF
-  (Optional) Route connections on a dual-stack NLB by source IP family. Use `IPV4` and/or `IPV6` as keys. Each rule forwards to a single target group. Connections that match no rule use the required default action. Defaults to `{}`.
-    (Required) `priority` - Unique listener rule priority from `1` to `50000`. Lower values are evaluated first.
+  (Optional) A map of listener rules for a dual-stack load balancer, keyed by source IP address type (`IPV4` or `IPV6`). Unmatched traffic uses the default action. Defaults to `{}`. Each rule has the following attributes.
+    (Required) `priority` - The unique priority of the rule. Valid values are from `1` to `50000`. Lower values are evaluated first.
     (Required) `target_group` - The ARN of the target group to which matching connections are forwarded.
   EOF
   type = map(object({
