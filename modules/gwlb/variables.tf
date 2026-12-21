@@ -56,8 +56,8 @@ variable "deletion_protection_enabled" {
 
 variable "listeners" {
   description = <<EOF
-  (Optional) The configuration for the Gateway Load Balancer listener. The listener receives IP traffic on all ports. Each value of `listeners` is defined below.
-    (Required) `port` - The GENEVE encapsulation port used to forward traffic to appliances. Only `6081` is supported.
+  (Optional) The configuration for the Gateway Load Balancer listener. The listener receives IP traffic on all ports. `listeners` as defined below.
+    (Required) `port` - The GENEVE encapsulation port for traffic to appliances. Must be `6081`.
     (Required) `target_group` - The ARN of the target group to which to route traffic.
   EOF
   type = list(object({
