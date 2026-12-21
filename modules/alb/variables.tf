@@ -41,7 +41,7 @@ variable "vpc_id" {
 }
 
 variable "ipv4_ipam_pool_id" {
-  description = "(Optional) The ID of the IPAM pool for public IPv4 addresses. Only valid for internet-facing load balancers that use public IPv4 addresses. Changing the pool can terminate existing connections."
+  description = "(Optional) The ID of the IPv4 IPAM pool. Only valid when `is_public` is `true` and `ip_address_type` is `IPV4` or `DUALSTACK`. Changing the pool can terminate existing connections."
   type        = string
   default     = null
   nullable    = true
