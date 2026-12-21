@@ -61,7 +61,7 @@ variable "protocol" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Optional) `key` - Unique Terraform attachment key known during planning. Defaults to `instance`. Set it when the target is created in the same plan. Changing an existing key changes its state address, so move the attachment state before applying.
+    (Optional) `key` - The unique Terraform attachment key. Defaults to `instance`. Specify a key if `instance` is unknown at plan time. Changing the key changes the resource address.
     (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `nlb-ip-target-group` module for Amazon ECS services that use the `awsvpc` network mode.
     (Optional) `port` - The port on which the target receives traffic. Defaults to the target group port. Use a distinct `key` for each additional port on the same target.
     (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
