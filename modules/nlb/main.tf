@@ -105,6 +105,15 @@ resource "aws_lb" "this" {
   }
 
 
+  dynamic "minimum_load_balancer_capacity" {
+    for_each = var.minimum_capacity_units[*]
+
+    content {
+      capacity_units = minimum_load_balancer_capacity.value
+    }
+  }
+
+
   ## Access Control
   enforce_security_group_inbound_rules_on_private_link_traffic = (length(local.security_groups) > 0
     ? (var.security_group_evaluation_on_privatelink_enabled ? "on" : "off")
