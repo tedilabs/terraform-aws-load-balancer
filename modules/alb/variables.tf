@@ -354,7 +354,7 @@ variable "listeners" {
 }
 
 variable "minimum_capacity_units" {
-  description = "(Optional) The minimum number of load balancer capacity units to reserve. If omitted, no capacity is reserved. Reserved capacity incurs additional charges."
+  description = "(Optional) The minimum number of load balancer capacity units to reserve. Must be a positive integer. If omitted, no capacity is reserved. **Warning:** Reserved capacity incurs additional charges."
   type        = number
   default     = null
   nullable    = true
