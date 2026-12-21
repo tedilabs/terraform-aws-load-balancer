@@ -83,7 +83,7 @@ variable "mtls" {
 }
 
 variable "oidc_client_secrets" {
-  description = "(Optional) A map of OIDC client secrets by key. Each key is referenced by `client_secret_key` in the OIDC authentication configuration. Protect access to the Terraform state, which contains these secrets."
+  description = "(Optional) A map of OIDC client secrets keyed by `client_secret_key`. **Warning:** Terraform stores the client secrets in the state."
   type        = map(string)
   default     = {}
   sensitive   = true
@@ -92,10 +92,35 @@ variable "oidc_client_secrets" {
 
 variable "default_authentication" {
   description = <<EOF
-  (Optional) The authentication action to perform before the default routing action. Only supported if `protocol` is `HTTPS`. Specify exactly one of the following blocks.
-    (Optional) `authenticate_cognito` - The Amazon Cognito user pool configuration. Requires `user_pool_arn`, `user_pool_client_id` and `user_pool_domain`.
-    (Optional) `authenticate_oidc` - The OIDC identity provider configuration. Requires `issuer`, `authorization_endpoint`, `token_endpoint`, `user_info_endpoint`, `client_id` and `client_secret_key`. Use `client_secret_key` to reference a key in `oidc_client_secrets`.
-    (Optional) `jwt_validation` - The JWT validation configuration. Requires `issuer` and `jwks_endpoint`. Each entry in `additional_claims` requires `name`, `format` and `values`.
+  (Optional) A configuration for authentication before the default routing action. Only valid when `protocol` is `HTTPS`. Exactly one of `authenticate_cognito`, `authenticate_oidc` and `jwt_validation` is required.
+    (Optional) `authenticate_cognito` - A configuration for authentication with Amazon Cognito. `authenticate_cognito` as defined below.
+      (Required) `user_pool_arn` - The ARN of the Cognito user pool.
+      (Required) `user_pool_client_id` - The ID of the Cognito user pool client.
+      (Required) `user_pool_domain` - The domain of the Cognito user pool.
+      (Optional) `authentication_request_extra_params` - A map of additional query parameters to include in the authentication request.
+      (Optional) `on_unauthenticated_request` - The action to take when a request is not authenticated.
+      (Optional) `scope` - The set of user claims to request from the identity provider.
+      (Optional) `session_cookie_name` - The name of the cookie used to maintain session information.
+      (Optional) `session_timeout` - The duration of the authentication session, in seconds.
+    (Optional) `authenticate_oidc` - A configuration for authentication with an OIDC identity provider. `authenticate_oidc` as defined below.
+      (Required) `authorization_endpoint` - The authorization endpoint of the OIDC identity provider.
+      (Required) `client_id` - The ID of the OIDC client.
+      (Required) `client_secret_key` - The key of the client secret in `oidc_client_secrets`.
+      (Required) `issuer` - The issuer URL of the OIDC identity provider.
+      (Required) `token_endpoint` - The token endpoint of the OIDC identity provider.
+      (Required) `user_info_endpoint` - The user information endpoint of the OIDC identity provider.
+      (Optional) `authentication_request_extra_params` - A map of additional query parameters to include in the authentication request.
+      (Optional) `on_unauthenticated_request` - The action to take when a request is not authenticated.
+      (Optional) `scope` - The set of user claims to request from the identity provider.
+      (Optional) `session_cookie_name` - The name of the cookie used to maintain session information.
+      (Optional) `session_timeout` - The duration of the authentication session, in seconds.
+    (Optional) `jwt_validation` - A configuration for JSON Web Token (JWT) validation. `jwt_validation` as defined below.
+      (Required) `issuer` - The expected value of the `iss` claim.
+      (Required) `jwks_endpoint` - The URL of the JSON Web Key Set (JWKS) used to verify the token.
+      (Optional) `additional_claims` - A list of additional claims to validate. Each item of `additional_claims` as defined below.
+        (Required) `name` - The name of the claim.
+        (Required) `format` - The format of the claim value.
+        (Required) `values` - A set of acceptable values for the claim.
   EOF
   type = object({
     authenticate_cognito = optional(object({
