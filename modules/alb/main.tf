@@ -109,6 +109,17 @@ resource "aws_lb" "this" {
     }
   }
 
+  dynamic "health_check_logs" {
+    for_each = var.health_check_log.enabled ? [var.health_check_log] : []
+    iterator = log
+
+    content {
+      enabled = log.value.enabled
+      bucket  = log.value.s3_bucket.name
+      prefix  = log.value.s3_bucket.key_prefix
+    }
+  }
+
 
   ## Attributes
   desync_mitigation_mode           = lower(var.desync_mitigation_mode)
