@@ -150,7 +150,7 @@ variable "load_balancing" {
 }
 
 variable "preserve_client_ip" {
-  description = "(Optional) Whether to preserve client IP addresses and ports in the packets forwarded to targets. Client IP preservation cannot be disabled if the target group protocol is `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. Defaults to `true` for instance targets. To retain the previous TCP or TLS behavior, set `preserve_client_ip = false` before upgrading. Internal NLB targets that connect back to the same load balancer require this setting because client IP preservation does not support NAT loopback (hairpinning)."
+  description = "(Optional) Whether to preserve client IP addresses and ports. Defaults to `true`. Can be disabled only for `TCP` and `TLS`. Set to `false` before upgrading to retain the previous behavior or to support NAT loopback on an internal load balancer."
   type        = bool
   default     = null
   nullable    = true
