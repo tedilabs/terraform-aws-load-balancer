@@ -209,7 +209,7 @@ variable "http2_enabled" {
 variable "waf" {
   description = <<EOF
   (Optional) The WAF configuration for the load balancer. `waf` as defined below.
-    (Optional) `association_enabled` - Whether to associate a Web ACL with the load balancer. Defaults to `true` if `web_acl` is provided. Set to `true` when the ARN is not known until apply.
+    (Optional) `association_enabled` - Whether to associate a Web ACL with the load balancer. Set to `true` if the ARN is unknown at plan time. Defaults to `true` when `web_acl` is set and `false` otherwise.
     (Optional) `web_acl` - The ARN of the regional WAFv2 Web ACL to associate with the load balancer. The Web ACL must be in the same region as the load balancer. Required if `association_enabled` is `true`.
     (Optional) `fail_open_enabled` - Whether to allow the load balancer to route requests to targets if it is unable to forward the request to AWS WAF. Defaults to `false`.
   EOF
