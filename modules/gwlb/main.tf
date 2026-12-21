@@ -130,6 +130,8 @@ resource "aws_lb_listener" "this" {
 
   load_balancer_arn = aws_lb.this.arn
 
+  tcp_idle_timeout_seconds = var.listeners[0].tcp_idle_timeout
+
   default_action {
     type             = "forward"
     target_group_arn = var.listeners[0].target_group

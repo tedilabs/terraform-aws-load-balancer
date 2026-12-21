@@ -69,8 +69,9 @@ output "listeners" {
       arn  = aws_lb_listener.this[0].arn
       name = "${var.name}/GENEVE:${var.listeners[0].port}"
 
-      port     = var.listeners[0].port
-      protocol = "GENEVE"
+      port             = var.listeners[0].port
+      tcp_idle_timeout = aws_lb_listener.this[0].tcp_idle_timeout_seconds
+      protocol         = "GENEVE"
 
       default_action = {
         type = "FORWARD"
