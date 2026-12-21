@@ -21,14 +21,6 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-data "aws_availability_zone" "single" {
-  count = length(var.network_mapping) == 1 ? 1 : 0
-
-  region = var.region
-
-  zone_id = one(values(data.aws_subnet.this)).availability_zone_id
-}
-
 data "aws_subnet" "this" {
   for_each = var.network_mapping
 
@@ -136,16 +128,6 @@ resource "aws_lb" "this" {
     local.module_tags,
     var.tags,
   )
-
-  lifecycle {
-    precondition {
-      condition = length(var.network_mapping) != 1 ? true : (
-        data.aws_availability_zone.single[0].zone_type == "local-zone" ||
-        try(length(one(values(data.aws_subnet.this)).outpost_arn), 0) > 0
-      )
-      error_message = "Select subnets in at least two Availability Zones unless using a Local Zone or Outpost subnet."
-    }
-  }
 }
 
 
