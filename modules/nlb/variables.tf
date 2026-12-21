@@ -54,7 +54,7 @@ variable "network_mapping" {
 }
 
 variable "security_group_evaluation_on_privatelink_enabled" {
-  description = "(Optional) Whether to evaluate inbound security group rules for traffic sent to a Network Load Balancer through AWS PrivateLink. Defaults to `false`."
+  description = "(Optional) Whether to apply inbound security group rules to AWS PrivateLink traffic. Only applies when the load balancer has security groups. AWS enables this check by default. This module defaults to `false`, so PrivateLink traffic bypasses inbound rules."
   type        = bool
   default     = false
   nullable    = false
