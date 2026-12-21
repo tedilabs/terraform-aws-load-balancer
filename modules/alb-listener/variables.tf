@@ -227,7 +227,7 @@ variable "rules" {
   description = <<EOF
   (Optional) The rules that you define for the listener determine how the load balancer routes requests to the targets in one or more target groups. Each rule consists of a priority, one or more actions, and one or more conditions. Each item of `rules` block as defined below.
     (Required) `priority` - The priority for the rule between `1` and `50000`. A listener can't have multiple rules with the same priority.
-    (Required) `conditions` - A set of conditions of the rule. One or more condition blocks can be set per rule. Most condition types can only be specified once per rule except for `HTTP_HEADER` and `QUERY` which can be specified multiple times. All condition blocks must be satisfied for the rule to match. Each item of `conditions` block as defined below.
+    (Required) `conditions` - A set of conditions that must all match. Each condition supports `1` to `3` match values, with up to `5` per rule. Only `HTTP_HEADER` and `QUERY` can be specified more than once per rule. Each item of `conditions` block as defined below.
       (Required) `type` - The type of the condition. Valid values are `HOST`, `HTTP_METHOD`, `HTTP_HEADER`, `PATH`, `QUERY` and `SOURCE_IP`.
       (Optional) `name` - The name of HTTP header to search. The maximum size is 40 characters. Comparison is case insensitive. Only characters allowed by RFC 7230 are supported. Wildcards are not supported. You cannot use HTTP header condition to specify the host header, use a `HOST` condition instead. Only required if `type` is `HTTP_HEADER`.
       (Required) `values` for `HOST` - A list of host header patterns to match. The maximum size of each pattern is 128 characters. Comparison is case insensitive. Wildcard characters supported: * (matches 0 or more characters) and ? (matches exactly 1 character). Only one pattern needs to match for the condition to be satisfied.
@@ -261,7 +261,6 @@ variable "rules" {
           alltrue([
             contains(["HOST", "HTTP_METHOD", "HTTP_HEADER", "PATH", "QUERY", "SOURCE_IP"], condition.type),
             length(condition.values) >= 1,
-            length(condition.values) <= 5,
           ])
         ]),
         contains(["FORWARD", "WEIGHTED_FORWARD", "FIXED_RESPONSE", "REDIRECT_301", "REDIRECT_302"], rule.action_type),
@@ -272,6 +271,21 @@ variable "rules" {
       ])
     ])
     error_message = "Not valid parameters for `rules`."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      alltrue([for condition in rule.conditions : length(condition.values) <= 3])
+    ])
+    error_message = "Each rule condition can have at most three match values."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      sum([for condition in rule.conditions : length(condition.values)]) <= 5
+      if length(rule.conditions) > 0
+    ])
+    error_message = "Each rule can have at most five match values across all conditions."
   }
 }
 
