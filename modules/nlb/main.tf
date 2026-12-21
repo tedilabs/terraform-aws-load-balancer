@@ -183,11 +183,8 @@ module "listener" {
   }
 
   ## Actions
-  default_action_type = each.value.default_action_type
-  default_action_parameters = merge(
-    { target_group = each.value.target_group },
-    each.value.default_action_parameters,
-  )
+  default_action_type       = each.value.default_action_type
+  default_action_parameters = each.value.default_action_parameters
 
   resource_group = {
     enabled = false

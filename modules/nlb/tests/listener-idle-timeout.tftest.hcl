@@ -23,7 +23,12 @@ run "default_idle_timeout" {
   command = plan
 
   variables {
-    listeners = [{ port = 80, protocol = "TCP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }]
+    listeners = [{
+      port                      = 80
+      protocol                  = "TCP"
+      default_action_type       = "FORWARD"
+      default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }
+    }]
   }
 
   assert {
@@ -36,7 +41,13 @@ run "custom_idle_timeout" {
   command = plan
 
   variables {
-    listeners = [{ port = 80, protocol = "TCP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", tcp_idle_timeout = 420 }]
+    listeners = [{
+      port                      = 80
+      protocol                  = "TCP"
+      tcp_idle_timeout          = 420
+      default_action_type       = "FORWARD"
+      default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }
+    }]
   }
 
   assert {
@@ -49,7 +60,13 @@ run "udp_timeout" {
   command = plan
 
   variables {
-    listeners = [{ port = 53, protocol = "UDP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef", tcp_idle_timeout = 420 }]
+    listeners = [{
+      port                      = 53
+      protocol                  = "UDP"
+      tcp_idle_timeout          = 420
+      default_action_type       = "FORWARD"
+      default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }
+    }]
   }
 
   expect_failures = [var.listeners]

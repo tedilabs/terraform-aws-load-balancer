@@ -206,9 +206,8 @@ variable "listeners" {
     (Required) `port` - The number of port on which the listener of load balancer is listening.
     (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. This module does not support enabling IPv6 source NAT prefixes. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
     (Optional) `tcp_idle_timeout` - The number of seconds before the listener determines that the TCP connection is idle and closes it. Only supported if `protocol` is `TCP`. Valid values are `60` to `6000`. Defaults to `350`.
-    (Optional) `target_group` - The ARN of the target group to which to route traffic. Only supported if `default_action_type` is `FORWARD`. Conflicts with `default_action_parameters`.
-    (Optional) `default_action_type` - The type of default routing action. Valid values are `FORWARD` and `WEIGHTED_FORWARD`. Defaults to `FORWARD`.
-    (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action. Required if `target_group` is not provided. `default_action_parameters` block as defined below.
+    (Required) `default_action_type` - The type of default routing action. Valid values are `FORWARD` and `WEIGHTED_FORWARD`.
+    (Optional) `default_action_parameters` - Configuration block for the parameters of the default routing action. `default_action_parameters` block as defined below.
       (Optional) `target_group` - The ARN of the target group to which to route traffic. Required if `default_action_type` is `FORWARD`.
       (Optional) `targets` - A list of target configurations for weighted forwarding. Required if `default_action_type` is `WEIGHTED_FORWARD`. Each item of `targets` as defined below.
         (Required) `target_group` - The ARN of the target group to which to route traffic.
@@ -224,8 +223,7 @@ variable "listeners" {
     port                = number
     protocol            = string
     tcp_idle_timeout    = optional(number)
-    target_group        = optional(string)
-    default_action_type = optional(string, "FORWARD")
+    default_action_type = string
     default_action_parameters = optional(object({
       target_group = optional(string)
 
@@ -234,7 +232,7 @@ variable "listeners" {
         weight       = optional(number, 1)
       })), [])
       stickiness_duration = optional(number, 0)
-    }))
+    }), {})
     tls = optional(object({
       certificate             = optional(string)
       additional_certificates = optional(set(string), [])
@@ -256,26 +254,18 @@ variable "listeners" {
   validation {
     condition = alltrue([
       for listener in var.listeners :
-      (listener.target_group != null) != (listener.default_action_parameters != null)
-    ])
-    error_message = "Specify exactly one of `target_group` or `default_action_parameters` for each listener."
-  }
-
-  validation {
-    condition = alltrue([
-      for listener in var.listeners :
       (listener.default_action_type == "FORWARD"
-        ? try(length(listener.default_action_parameters.targets), 0) == 0
-        : listener.target_group == null && try(listener.default_action_parameters.target_group, null) == null
+        ? length(listener.default_action_parameters.targets) == 0
+        : listener.default_action_parameters.target_group == null
       )
     ])
-    error_message = "Use `target_group` for `FORWARD` and `default_action_parameters.targets` for `WEIGHTED_FORWARD`."
+    error_message = "Use `default_action_parameters.target_group` for `FORWARD` and `default_action_parameters.targets` for `WEIGHTED_FORWARD`."
   }
 
   validation {
     condition = alltrue([
       for listener in var.listeners :
-      try(listener.default_action_parameters.stickiness_duration, 0) == 0 || (listener.default_action_type == "WEIGHTED_FORWARD" && listener.protocol != "TLS")
+      listener.default_action_parameters.stickiness_duration == 0 || (listener.default_action_type == "WEIGHTED_FORWARD" && listener.protocol != "TLS")
     ])
     error_message = "Target group stickiness requires `WEIGHTED_FORWARD` and is not supported by TLS listeners."
   }

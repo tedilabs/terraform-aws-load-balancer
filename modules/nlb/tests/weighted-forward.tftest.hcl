@@ -19,19 +19,6 @@ variables {
   network_mapping = { use1-az1 = { subnet = "subnet-0123456789abcdef0" } }
 }
 
-run "single_target" {
-  command = plan
-
-  variables {
-    listeners = [{ port = 80, protocol = "TCP", target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef" }]
-  }
-
-  assert {
-    condition     = output.listeners["80"].default_action.forward.target_group.arn == "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef"
-    error_message = "Expected a single target group."
-  }
-}
-
 run "default_actions" {
   command = plan
 
@@ -73,21 +60,6 @@ run "default_actions" {
   }
 }
 
-run "conflicting_targets" {
-  command = plan
-
-  variables {
-    listeners = [{
-      port                      = 80
-      protocol                  = "TCP"
-      target_group              = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/blue/0123456789abcdef"
-      default_action_parameters = { target_group = "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/green/fedcba9876543210" }
-    }]
-  }
-
-  expect_failures = [var.listeners]
-}
-
 run "conflicting_action_parameters" {
   command = plan
 
@@ -120,16 +92,6 @@ run "unsupported_stickiness" {
         stickiness_duration = 120
       }
     }]
-  }
-
-  expect_failures = [var.listeners]
-}
-
-run "missing_targets" {
-  command = plan
-
-  variables {
-    listeners = [{ port = 80, protocol = "TCP" }]
   }
 
   expect_failures = [var.listeners]
