@@ -403,7 +403,7 @@ variable "rename_tls_request_headers" {
 }
 
 variable "timeouts" {
-  description = "(Optional) Timeouts for creating and updating the listener. Omitted operations use the AWS provider defaults."
+  description = "(Optional) How long to wait for the listener to be created or updated. Defaults to the AWS provider timeouts."
   type = object({
     create = optional(string)
     update = optional(string)

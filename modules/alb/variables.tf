@@ -365,7 +365,7 @@ variable "timeouts" {
 }
 
 variable "listener_timeouts" {
-  description = "(Optional) Timeouts for creating and updating each listener. Omitted operations use the AWS provider defaults."
+  description = "(Optional) How long to wait for each listener to be created or updated. Defaults to the AWS provider timeouts."
   type = object({
     create = optional(string)
     update = optional(string)
