@@ -226,7 +226,7 @@ variable "default_action_parameters" {
 variable "rules" {
   description = <<EOF
   (Optional) The rules that you define for the listener determine how the load balancer routes requests to the targets in one or more target groups. Each rule consists of a priority, one or more actions, and one or more conditions. Each item of `rules` block as defined below.
-    (Required) `priority` - The priority for the rule between `1` and `50000`. A listener can't have multiple rules with the same priority.
+    (Required) `priority` - The unique priority of the rule on the listener. Valid values are `1` to `50000`. The rule list and priorities must be known at plan time. Target group ARNs can be computed during apply.
     (Required) `conditions` - A set of conditions of the rule. One or more condition blocks can be set per rule. Most condition types can only be specified once per rule except for `HTTP_HEADER` and `QUERY` which can be specified multiple times. All condition blocks must be satisfied for the rule to match. Each item of `conditions` block as defined below.
       (Required) `type` - The type of the condition. Valid values are `HOST`, `HTTP_METHOD`, `HTTP_HEADER`, `PATH`, `QUERY` and `SOURCE_IP`.
       (Optional) `name` - The name of HTTP header to search. The maximum size is 40 characters. Comparison is case insensitive. Only characters allowed by RFC 7230 are supported. Wildcards are not supported. You cannot use HTTP header condition to specify the host header, use a `HOST` condition instead. Only required if `type` is `HTTP_HEADER`.
