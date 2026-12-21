@@ -20,6 +20,8 @@ Terraform modules for managing AWS Application Load Balancers (ALBs), Network Lo
 - [nlb-ip-target-group](./modules/nlb-ip-target-group)
 - [nlb-listener](./modules/nlb-listener)
 
+All modules send [usage data](https://registry.terraform.io/providers/tedilabs/telemetry/latest/docs/guides/collected-metadata) to PostHog (`https://us.i.posthog.com`) by default. This can include the hostname, public IP address, Git remote, GitHub account, CI and workspace details, and module and tool versions. Pseudonymization is off by default. Set `telemetry = { enabled = false }` in each module call to disable collection.
+
 
 ## Target AWS Services
 
@@ -57,21 +59,6 @@ Terraform Modules from [this package](https://github.com/tedilabs/terraform-aws-
 
 - [GWLB with Instance Target Group](./examples/gwlb-with-instance-target-group)
 - [GWLB with IP Target Group](./examples/gwlb-with-ip-target-group)
-
-
-## Telemetry
-
-All modules enable telemetry by default to help maintainers understand module usage. The telemetry provider sends events to PostHog at `https://us.i.posthog.com`. Events include the module package, version and name. Depending on the environment, collectors can also include machine details, hostname, public IP address, Git remote and commit, GitHub account and workflow details, HCP Terraform workspace information and tool versions.
-
-If your environment does not allow this collection, disable it in each module call before running Terraform.
-
-```hcl
-telemetry = {
-  enabled = false
-}
-```
-
-To disable individual collectors, set the corresponding options, such as `capture_github` or `capture_network`, to `false`. Pseudonymization is off by default. Enabling `pseudonymization_enabled` masks selected identifiers but leaves the public IP address unchanged. See the [telemetry provider's collected metadata](https://registry.terraform.io/providers/tedilabs/telemetry/latest/docs/guides/collected-metadata) for details.
 
 
 ## Self Promotion
