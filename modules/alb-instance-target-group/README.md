@@ -75,7 +75,7 @@ This module creates following resources.
 | <a name="output_region"></a> [region](#output\_region) | The AWS region this module resources resides in. |
 | <a name="output_resource_group"></a> [resource\_group](#output\_resource\_group) | The resource group created to manage resources in this module. |
 | <a name="output_target_optimizer"></a> [target\_optimizer](#output\_target\_optimizer) | The Target Optimizer configuration of the target group. |
-| <a name="output_targets"></a> [targets](#output\_targets) | A set of targets in the target group. |
+| <a name="output_targets"></a> [targets](#output\_targets) | A list of registered instances and their effective ports. Targets without a port override use the target group port. |
 | <a name="output_type"></a> [type](#output\_type) | The target type of the target group. |
 | <a name="output_unhealthy_state_routing_condition"></a> [unhealthy\_state\_routing\_condition](#output\_unhealthy\_state\_routing\_condition) | The configuration for unhealthy state routing requirements. |
 | <a name="output_vpc_id"></a> [vpc\_id](#output\_vpc\_id) | The ID of the VPC which the target group belongs to. |

@@ -54,7 +54,7 @@ output "protocol" {
 }
 
 output "targets" {
-  description = "A set of targets in the target group."
+  description = "A list of registered instances and their effective ports. Targets without a port override use the target group port."
   value = [
     for target in aws_lb_target_group_attachment.this : merge(
       {
