@@ -135,12 +135,9 @@ variable "default_action_parameters" {
   validation {
     condition = anytrue([
       var.default_action_type != "FIXED_RESPONSE",
-      alltrue([
-        var.default_action_parameters.status_code >= 200,
-        var.default_action_parameters.status_code <= 599,
-      ])
+      can(regex("^[245][0-9]{2}$", var.default_action_parameters.status_code))
     ])
-    error_message = "`default_action_parameters.status_code` is only valid when `default_action_type` is `FIXED_RESPONSE`, and must be between `200` and `599`."
+    error_message = "`default_action_parameters.status_code` must be a `2XX`, `4XX`, or `5XX` response code when `default_action_type` is `FIXED_RESPONSE`."
   }
   validation {
     condition = anytrue([
@@ -272,6 +269,14 @@ variable "rules" {
       ])
     ])
     error_message = "Not valid parameters for `rules`."
+  }
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      can(regex("^[245][0-9]{2}$", try(rule.action_parameters.status_code, 503)))
+      if rule.action_type == "FIXED_RESPONSE"
+    ])
+    error_message = "`action_parameters.status_code` must be a `2XX`, `4XX`, or `5XX` response code for each `FIXED_RESPONSE` rule."
   }
 }
 
