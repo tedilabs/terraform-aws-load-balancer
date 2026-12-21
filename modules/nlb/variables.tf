@@ -206,10 +206,10 @@ variable "listeners" {
     (Required) `port` - The number of port on which the listener of load balancer is listening.
     (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. This module does not support enabling IPv6 source NAT prefixes. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled.
     (Optional) `target_group` - The ARN of the target group to which to route traffic. Required if `targets` is not provided.
-    (Optional) `targets` - A list of target groups to which to distribute traffic. Conflicts with `target_group`. Each value of `targets` block as defined below.
+    (Optional) `targets` - A list of target configurations for weighted forwarding. Conflicts with `target_group`. Each item of `targets` as defined below.
       (Required) `target_group` - The ARN of the target group to which to route traffic.
       (Optional) `weight` - The weight of the target group. Valid values are `0` to `999`. Defaults to `1`.
-    (Optional) `stickiness_duration` - The duration, in seconds, to route requests from the same client to the same target group. Only supported if `targets` is configured and `protocol` is not `TLS`. Valid values are `0` to `604800`. Defaults to `0` to disable stickiness.
+    (Optional) `stickiness_duration` - The duration of the session, in seconds, during which requests from a client are routed to the same target group. Only supported if `targets` is configured and `protocol` is not `TLS`. Valid values are `0` to `604800`. Set to `0` to disable stickiness. Defaults to `0`.
     (Optional) `tls` - The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
       (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
       (Optional) `additional_certificates` - A set of ARNs of the certificate to attach to the listener. This is for additional certificates and does not replace the default certificate on the listener.
