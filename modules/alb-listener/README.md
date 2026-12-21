@@ -6,15 +6,7 @@ This module creates following resources.
 - `aws_lb_listener_certificate` (optional)
 - `aws_lb_listener_rule` (optional)
 
-## Removing listener header settings
-
-With AWS provider 6.75.0, removing an entry from `overwrite_response_headers`, `rename_tls_request_headers`, or `rename_mtls_request_headers` can leave the previous listener attribute in place. A plan with no changes can still permit a retired CORS origin. The [provider skips empty strings](https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elbv2/listener.go#L1061-L1068), so setting the input to `""` does not reliably reset the attribute.
-
-1. Remove the setting from Terraform and review the plan.
-2. If the old value remains, [reset the corresponding listener attribute](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/header-modification.html) in the EC2 console. Coordinate the change with the listener owner.
-3. Verify the effective values with `aws elbv2 describe-listener-attributes --listener-arn "$LISTENER_ARN"`. Check the response from the application for the retired origin, then run a fresh Terraform plan.
-
-When upgrading the provider, check whether it sends resets for removed attributes. Configure a CORS origin and a TLS header rename on a test listener, remove both, and verify the attributes in AWS before retiring this procedure.
+> **Note** AWS provider `6.75.0` can retain a CORS origin or custom TLS/mTLS header name after removal. The [provider skips empty strings](https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elbv2/listener.go#L1061-L1068). [Reset the listener attribute](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/header-modification.html) in AWS and verify it with `aws elbv2 describe-listener-attributes`.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

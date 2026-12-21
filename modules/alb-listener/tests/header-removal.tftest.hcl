@@ -33,7 +33,7 @@ run "configured_headers" {
 run "omitted_headers_can_retain_remote_values" {
   command = plan
 
-  # Simulate the computed values retained by AWS provider 6.75.0 after removing both settings.
+  # AWS provider 6.75.0 can retain omitted header values in state.
   override_resource {
     target          = aws_lb_listener.this
     override_during = plan
