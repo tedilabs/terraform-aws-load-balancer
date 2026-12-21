@@ -183,12 +183,11 @@ module "listener" {
   }
 
   ## Actions
-  default_action_type = length(each.value.targets) > 0 ? "WEIGHTED_FORWARD" : "FORWARD"
-  default_action_parameters = {
-    targets             = each.value.targets
-    stickiness_duration = each.value.stickiness_duration
-    target_group        = each.value.target_group
-  }
+  default_action_type = each.value.default_action_type
+  default_action_parameters = merge(
+    { target_group = each.value.target_group },
+    each.value.default_action_parameters,
+  )
 
   resource_group = {
     enabled = false
