@@ -94,6 +94,7 @@ output "waf" {
 output "attributes" {
   description = "Load Balancer Attributes that applied to the application load balancer."
   value = {
+    client_keep_alive                 = aws_lb.this.client_keep_alive
     cross_zone_load_balancing_enabled = aws_lb.this.enable_cross_zone_load_balancing
     desync_mitigation_mode            = upper(aws_lb.this.desync_mitigation_mode)
     deletion_protection_enabled       = aws_lb.this.enable_deletion_protection

@@ -220,6 +220,18 @@ variable "waf" {
   nullable = false
 }
 
+variable "client_keep_alive" {
+  description = "(Optional) The maximum number of seconds to keep an HTTP client connection open. Valid values are `60` to `604800`. Defaults to `3600`."
+  type        = number
+  default     = 3600
+  nullable    = false
+
+  validation {
+    condition     = var.client_keep_alive >= 60 && var.client_keep_alive <= 604800 && floor(var.client_keep_alive) == var.client_keep_alive
+    error_message = "`client_keep_alive` must be a whole number of seconds between `60` and `604800`."
+  }
+}
+
 variable "idle_timeout" {
   description = "(Optional) The number of seconds before the load balancer determines the connection is idle and closes it. Defaults to `60`"
   type        = number

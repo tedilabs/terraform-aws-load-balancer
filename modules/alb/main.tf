@@ -100,6 +100,7 @@ resource "aws_lb" "this" {
 
 
   ## Attributes
+  client_keep_alive                = var.client_keep_alive
   desync_mitigation_mode           = lower(var.desync_mitigation_mode)
   enable_cross_zone_load_balancing = var.cross_zone_load_balancing_enabled
   enable_deletion_protection       = var.deletion_protection_enabled
