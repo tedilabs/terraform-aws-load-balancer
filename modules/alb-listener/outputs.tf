@@ -127,8 +127,8 @@ output "default_action" {
 
 locals {
   output_rules = {
-    for rule in var.rules :
-    rule.priority => {
+    for priority, rule in local.listener_rules :
+    priority => {
       conditions = rule.conditions
       action = {
         type           = rule.action_type
