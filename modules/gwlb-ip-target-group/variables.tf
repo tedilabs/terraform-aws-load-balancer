@@ -25,7 +25,7 @@ variable "vpc_id" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
-    (Optional) `key` - Unique Terraform attachment key known during planning. Defaults to `ip_address`. Set it when the target is created in the same plan. Changing an existing key changes its state address, so move the attachment state before applying.
+    (Optional) `key` - The unique Terraform attachment key. Defaults to `ip_address`. Specify a key if `ip_address` is unknown at plan time. Changing the key changes the resource address.
     (Required) `ip_address` - Specify IPv4 addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. The Gateway Load Balancer encapsulates both IPv4 and IPv6 traffic in GENEVE over IPv4 before forwarding it to the appliance.
   EOF
   type = set(object({
