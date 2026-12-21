@@ -67,7 +67,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
     (Optional) `port` - The port on which targets receive traffic.
-    (Optional) `quic_server` - Required only for `QUIC` and `TCP_QUIC`. Use `0x` followed by 16 lowercase hexadecimal digits. Assign a unique ID across all target groups on the listener. This module checks uniqueness within this group only.
+    (Optional) `quic_server` - The QUIC server ID. Required for `QUIC` and `TCP_QUIC` only. Specify `0x` followed by 16 lowercase hexadecimal digits. The ID must be unique across all target groups on the listener.
   EOF
   type = set(object({
     ip_address  = string

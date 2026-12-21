@@ -67,7 +67,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `nlb-ip-target-group` module for Amazon ECS services that use the `awsvpc` network mode.
     (Optional) `port` - The port on which targets receive traffic.
-    (Optional) `quic_server` - Required only for `QUIC` and `TCP_QUIC`. Use `0x` followed by 16 lowercase hexadecimal digits. Assign a unique ID across all target groups on the listener. This module checks uniqueness within this group only.
+    (Optional) `quic_server` - The QUIC server ID. Required for `QUIC` and `TCP_QUIC` only. Specify `0x` followed by 16 lowercase hexadecimal digits. The ID must be unique across all target groups on the listener.
   EOF
   type = set(object({
     instance    = string
