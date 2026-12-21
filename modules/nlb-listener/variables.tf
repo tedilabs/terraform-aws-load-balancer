@@ -33,8 +33,8 @@ variable "tls" {
   description = <<EOF
   (Optional) The configuration for TLS listener of the load balancer. Required if `protocol` is `TLS`. `tls` block as defined below.
     (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
-    (Optional) `additional_certificates` - A set of additional certificate ARNs known at plan time. Existing attachments remain keyed by ARN.
-    (Optional) `additional_certificates_by_key` - A map of additional certificate ARNs keyed by a stable name known at plan time. Use this map for certificates created in the same plan. Each ARN must be unique across both inputs.
+    (Optional) `additional_certificates` - A set of additional certificate ARNs known at plan time. Each ARN is the attachment key. Defaults to `[]`.
+    (Optional) `additional_certificates_by_key` - A map of stable names to additional certificate ARNs. Only the names must be known at plan time. Each ARN must be unique across both inputs. Defaults to `{}`.
     (Optional) `security_policy` - The name of the security policy used to negotiate TLS connections with clients. Only used when `protocol` is `TLS`. Defaults to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
     (Optional) `alpn_policy` - The policy of the Application-Layer Protocol Negotiation (ALPN) to select. ALPN is a TLS extension that includes the protocol negotiation within the exchange of hello messages. Can be set if `protocol` is `TLS`. Valid values are `HTTP1Only`, `HTTP2Only`, `HTTP2Optional`, `HTTP2Preferred`, and `None`. Defaults to `None`.
   EOF

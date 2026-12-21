@@ -270,8 +270,8 @@ variable "listeners" {
     (Required) `protocol` - The protocol for connections from clients to the load balancer. Valid values are `HTTP` and `HTTPS`.
     (Optional) `tls` - The configuration for TLS listener of the load balancer. Required if `protocol` is `HTTPS`. `tls` block as defined below.
       (Optional) `certificate` - The ARN of the default SSL server certificate. For adding additional SSL certificates, see the `additional_certificates` variable.
-      (Optional) `additional_certificates` - A set of additional certificate ARNs known at plan time. Existing attachments remain keyed by ARN.
-      (Optional) `additional_certificates_by_key` - A map of additional certificate ARNs keyed by a stable name known at plan time. Use this map for certificates created in the same plan. Each ARN must be unique across both inputs.
+      (Optional) `additional_certificates` - A set of additional certificate ARNs known at plan time. Each ARN is the attachment key. Defaults to `[]`.
+      (Optional) `additional_certificates_by_key` - A map of stable names to additional certificate ARNs. Only the names must be known at plan time. Each ARN must be unique across both inputs. Defaults to `{}`.
       (Optional) `security_policy` - The name of security policy for a Secure Socket Layer (SSL) negotiation configuration. This is used to negotiate SSL connections with clients. Required if protocol is `HTTPS`. Defaults to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` security policy.
     (Optional) `mtls` - A configuration for mutual TLS authentication on the listener. Only valid when `protocol` is `HTTPS`. `mtls` as defined below.
       (Required) `mode` - The mTLS verification mode. Valid values are `OFF`, `PASSTHROUGH`, `VERIFY`.
