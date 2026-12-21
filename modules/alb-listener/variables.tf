@@ -238,7 +238,7 @@ variable "rules" {
       (Required) `values` for `SOURCE_IP` - A list of source IP CIDR notations to match. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. Condition is satisfied if the source IP address of the request matches one of the CIDR blocks. Condition is not satisfied by the addresses in the `X-Forwarded-For` header, use `HTTP_HEADER` condition instead.
     (Required) `action_type` - The type of the routing action. Valid values are `FORWARD`, `WEIGHTED_FORWARD`, `FIXED_RESPONSE`, `REDIRECT_301` and `REDIRECT_302`.
     (Optional) `action_parameters` - Same with `default_action_parameters`.
-    (Optional) `transforms` - A list of request transforms to apply on the rule's forwarded request. Each transform is applied in order. Each item of `transforms` block as defined below.
+    (Optional) `transforms` - A list of transforms to apply to the forwarded request. Each rule supports at most one `HOST_HEADER_REWRITE` and one `URL_REWRITE` transform. Each item of `transforms` block as defined below.
       (Required) `type` - The type of the transform. Valid values are `HOST_HEADER_REWRITE` and `URL_REWRITE`.
       (Required) `rewrite` - A regex-based rewrite specification. `rewrite` as defined below.
         (Required) `regex` - The regular expression used to match against the request value (Host header for `HOST_HEADER_REWRITE`, URL path for `URL_REWRITE`).
@@ -248,6 +248,13 @@ variable "rules" {
   default     = []
   nullable    = false
 
+  validation {
+    condition = alltrue([
+      for rule in var.rules :
+      length(distinct([for transform in try(rule.transforms, []) : transform.type])) == length(try(rule.transforms, []))
+    ])
+    error_message = "Each rule can have at most one `HOST_HEADER_REWRITE` and one `URL_REWRITE` transform."
+  }
   validation {
     condition = alltrue([
       for rule in var.rules :
