@@ -135,4 +135,13 @@ resource "aws_lb_listener" "this" {
     type             = "forward"
     target_group_arn = var.listeners[0].target_group
   }
+
+  dynamic "timeouts" {
+    for_each = var.listener_timeouts[*]
+
+    content {
+      create = timeouts.value.create
+      update = timeouts.value.update
+    }
+  }
 }

@@ -95,6 +95,15 @@ resource "aws_lb_listener" "this" {
     : null
   )
 
+  dynamic "timeouts" {
+    for_each = var.timeouts[*]
+
+    content {
+      create = timeouts.value.create
+      update = timeouts.value.update
+    }
+  }
+
   tags = merge(
     {
       "Name" = local.metadata.name

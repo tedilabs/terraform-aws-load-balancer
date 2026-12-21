@@ -190,6 +190,15 @@ resource "aws_lb_listener" "this" {
   routing_http_request_x_amzn_tls_cipher_suite_header_name = lookup(var.rename_tls_request_headers, "X-Amzn-Tls-Cipher-Suite", null)
 
 
+  dynamic "timeouts" {
+    for_each = var.timeouts[*]
+
+    content {
+      create = timeouts.value.create
+      update = timeouts.value.update
+    }
+  }
+
   tags = merge(
     {
       "Name" = local.metadata.name
