@@ -57,8 +57,8 @@ variable "default_security_group" {
   (Optional) The configuration of the default security group for the load balancer. `default_security_group` block as defined below.
     (Optional) `enabled` - Whether to use the default security group. Defaults to `true`.
     (Optional) `name` - The name of the default security group. If not provided, the load balancer name is used for the name of security group.
-    (Optional) `description` - The description of the default security group. Changing the description replaces the security group. Change `name` at the same time or enable `description_hash_enabled` to avoid a name conflict during replacement. Defaults to `Managed by Terraform.`.
-    (Optional) `description_hash_enabled` - Whether to append a hash of the description to the security group name. Enabling this option replaces the existing security group. Defaults to `false`.
+    (Optional) `description` - The description of the default security group. Changing this value forces replacement. To avoid a name conflict, also change `name` or enable `description_hash_enabled`. Defaults to `Managed by Terraform.`.
+    (Optional) `description_hash_enabled` - Whether to append a hash of the description to the security group name. Changing this option forces replacement. Defaults to `false`.
     (Optional) `ingress_rules` - A list of ingress rules in a security group. Defaults to `[]`. Each block of `ingress_rules` as defined below.
       (Required) `id` - The ID of the ingress rule. This value is only used internally within Terraform code.
       (Optional) `description` - The description of the rule. Defaults to `Managed by Terraform.`.
