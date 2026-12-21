@@ -182,6 +182,8 @@ module "listener" {
   }
 
   ## Actions
+  ip_address_rules = each.value.ip_address_rules
+
   default_action_type = "FORWARD"
   default_action_parameters = {
     target_group = each.value.target_group

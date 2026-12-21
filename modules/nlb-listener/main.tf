@@ -117,3 +117,46 @@ resource "aws_lb_listener_certificate" "this" {
   listener_arn    = aws_lb_listener.this.arn
   certificate_arn = each.key
 }
+
+
+data "aws_lb" "this" {
+  count = length(var.ip_address_rules) > 0 ? 1 : 0
+
+  region = var.region
+  arn    = var.load_balancer
+}
+
+resource "aws_lb_listener_rule" "this" {
+  for_each = var.ip_address_rules
+
+  region = var.region
+
+  listener_arn = aws_lb_listener.this.arn
+  priority     = each.value.priority
+
+  condition {
+    source_ip {
+      ip_address_type = lower(each.key)
+    }
+  }
+
+  action {
+    type             = "forward"
+    target_group_arn = each.value.target_group
+  }
+
+  tags = merge(
+    {
+      "Name" = "${local.metadata.name}/${each.key}"
+    },
+    local.module_tags,
+    var.tags,
+  )
+
+  lifecycle {
+    precondition {
+      condition     = data.aws_lb.this[0].ip_address_type == "dualstack"
+      error_message = "IP address rules require a dual-stack Network Load Balancer."
+    }
+  }
+}

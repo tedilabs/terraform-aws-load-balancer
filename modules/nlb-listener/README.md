@@ -4,6 +4,7 @@ This module creates following resources.
 
 - `aws_lb_listener`
 - `aws_lb_listener_certificate` (optional)
+- `aws_lb_listener_rule` (optional)
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -11,14 +12,14 @@ This module creates following resources.
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.42 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.61 |
 | <a name="requirement_telemetry"></a> [telemetry](#requirement\_telemetry) | >= 0.2.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.42 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.61 |
 
 ## Modules
 
@@ -32,6 +33,8 @@ This module creates following resources.
 | ---- | ---- |
 | [aws_lb_listener.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
 | [aws_lb_listener_certificate.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener_certificate) | resource |
+| [aws_lb_listener_rule.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener_rule) | resource |
+| [aws_lb.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/lb) | data source |
 
 ## Inputs
 
@@ -42,6 +45,7 @@ This module creates following resources.
 | <a name="input_port"></a> [port](#input\_port) | (Required) The number of port on which the listener of load balancer is listening. | `number` | n/a | yes |
 | <a name="input_protocol"></a> [protocol](#input\_protocol) | (Required) The protocol for connections from clients to the load balancer. Valid values are `TCP`, `TLS`, `UDP`, `TCP_UDP`, `QUIC` and `TCP_QUIC`. If dual-stack mode is enabled, `UDP` and `TCP_UDP` require an IPv6 target group and IPv6 source NAT prefixes on the load balancer. Not valid to use `QUIC` or `TCP_QUIC` if security groups are configured or dual-stack mode is enabled. | `string` | n/a | yes |
 | <a name="input_default_action_parameters"></a> [default\_action\_parameters](#input\_default\_action\_parameters) | (Optional) Configuration block for the parameters of the default routing action. `default_action_parameters` block as defined below.<br/>    (Optional) `target_group` - The ARN of the target group to which to route traffic. Use to route to a single target group. To route to one or more target groups, use `default_action_type` as `WEIGHTED_FORWARD`. Only supported if `default_action_type` is `FORWARD`.<br/>    (Optional) `targets` - A list of target configurations to route traffic. To route to a single target group, use `default_action_type` as `FORWARD`. Only supported if `default_action_type` is `WEIGHTED_FORWARD`. Each item of `targets` block as defined below.<br/>      (Required) `target_group` - The ARN of the target group to which to route traffic.<br/>      (Optional) `weight` - The weight to use routing traffic to `target_group`. Valid value is `0` to `999`. Defaults to `1`.<br/>    (Optional) `stickiness_duration` - The duration of the session, in seconds, during which requests from a client should be routed to the same target group. Individual target stickiness is a configuration of the target group. Valid values are from `0` to `604800` (7 days). Specify `0` if you want to disable the stickiness. Defaults to `0`. Only supported if `default_action_type` is `WEIGHTED_FORWARD`. | <pre>object({<br/>    target_group = optional(string)<br/><br/>    targets = optional(list(object({<br/>      target_group = string<br/>      weight       = optional(number, 1)<br/>    })), [])<br/>    stickiness_duration = optional(number, 0)<br/>  })</pre> | `{}` | no |
+| <a name="input_ip_address_rules"></a> [ip\_address\_rules](#input\_ip\_address\_rules) | (Optional) A map of listener rules for a dual-stack load balancer, keyed by source IP address type (`IPV4` or `IPV6`). Unmatched traffic uses the default action. Defaults to `{}`. Each rule has the following attributes.<br/>    (Required) `priority` - The unique priority of the rule. Valid values are from `1` to `50000`. Lower values are evaluated first.<br/>    (Required) `target_group` - The ARN of the target group to which matching connections are forwarded. | <pre>map(object({<br/>    priority     = number<br/>    target_group = string<br/>  }))</pre> | `{}` | no |
 | <a name="input_module_tags_enabled"></a> [module\_tags\_enabled](#input\_module\_tags\_enabled) | (Optional) Whether to create AWS Resource Tags for the module information. | `bool` | `true` | no |
 | <a name="input_region"></a> [region](#input\_region) | (Optional) The region in which to create the module resources. If not provided, the module resources will be created in the provider's configured region. | `string` | `null` | no |
 | <a name="input_resource_group"></a> [resource\_group](#input\_resource\_group) | (Optional) A configuration of Resource Group for this module. `resource_group` as defined below.<br/>    (Optional) `enabled` - Whether to create Resource Group to find and group AWS resources which are created by this module. Defaults to `true`.<br/>    (Optional) `name` - The name of Resource Group. A Resource Group name can have a maximum of 127 characters, including letters, numbers, hyphens, dots, and underscores. The name cannot start with `AWS` or `aws`. If not provided, a name will be generated using the module name and instance name.<br/>    (Optional) `description` - The description of Resource Group. Defaults to `Managed by Terraform.`. | <pre>object({<br/>    enabled     = optional(bool, true)<br/>    name        = optional(string, "")<br/>    description = optional(string, "Managed by Terraform.")<br/>  })</pre> | `{}` | no |
@@ -57,6 +61,7 @@ This module creates following resources.
 | <a name="output_arn"></a> [arn](#output\_arn) | The Amazon Resource Name (ARN) of the listener. |
 | <a name="output_default_action"></a> [default\_action](#output\_default\_action) | The default action for traffic on this listener. |
 | <a name="output_id"></a> [id](#output\_id) | The ID of the listener. |
+| <a name="output_ip_address_rules"></a> [ip\_address\_rules](#output\_ip\_address\_rules) | A map of listener rules keyed by source IP address type. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the listener. |
 | <a name="output_port"></a> [port](#output\_port) | The port number on which the listener of load balancer is listening. |
 | <a name="output_protocol"></a> [protocol](#output\_protocol) | The protocol for connections of the listener. |

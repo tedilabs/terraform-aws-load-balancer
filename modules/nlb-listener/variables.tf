@@ -117,6 +117,37 @@ variable "default_action_parameters" {
   }
 }
 
+variable "ip_address_rules" {
+  description = <<EOF
+  (Optional) A map of listener rules for a dual-stack load balancer, keyed by source IP address type (`IPV4` or `IPV6`). Unmatched traffic uses the default action. Defaults to `{}`. Each rule has the following attributes.
+    (Required) `priority` - The unique priority of the rule. Valid values are from `1` to `50000`. Lower values are evaluated first.
+    (Required) `target_group` - The ARN of the target group to which matching connections are forwarded.
+  EOF
+  type = map(object({
+    priority     = number
+    target_group = string
+  }))
+  default  = {}
+  nullable = false
+
+  validation {
+    condition = alltrue([
+      for family in keys(var.ip_address_rules) : contains(["IPV4", "IPV6"], family)
+    ])
+    error_message = "The keys of `ip_address_rules` must be `IPV4` or `IPV6`."
+  }
+  validation {
+    condition     = length(var.ip_address_rules) == 0 || contains(["TCP", "TLS", "UDP", "TCP_UDP"], var.protocol)
+    error_message = "IP address rules are only supported on TCP, TLS, UDP and TCP_UDP listeners."
+  }
+  validation {
+    condition = length(distinct(values(var.ip_address_rules)[*].priority)) == length(var.ip_address_rules) && alltrue([
+      for rule in var.ip_address_rules : rule.priority != null && rule.priority >= 1 && rule.priority <= 50000 && floor(rule.priority) == rule.priority
+    ])
+    error_message = "IP address rules must have unique integer priorities between 1 and 50000."
+  }
+}
+
 variable "tcp_idle_timeout" {
   description = "(Optional) The number of seconds before the listener determines that the TCP connection is idle and closes it. Only applied when `protocol` is `TCP` or `TCP_UDP`. Valid values are `60` to `6000`. Defaults to `350`."
   type        = number
