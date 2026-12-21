@@ -78,7 +78,7 @@ run "without_groups" {
     security_group_evaluation_on_privatelink_enabled = true
   }
 
-  # With no groups, the module omits the argument and the provider supplies the value.
+  # The omitted argument is computed by the provider.
   override_resource {
     target          = aws_lb.this
     override_during = plan
