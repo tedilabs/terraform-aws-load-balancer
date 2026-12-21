@@ -1,8 +1,6 @@
 mock_provider "aws" {}
 
-# Terraform cannot catch invalid for_each keys with expect_failures.
-# To reproduce "Invalid for_each argument" with the same pending ARN, run:
-# terraform test -filter=tests/rule-priority.tftest.hcl -var=priority_from_resource=true
+# Run with -var=priority_from_resource=true to reproduce the invalid for_each key.
 run "known_priority_pending_target" {
   command = plan
 
