@@ -346,13 +346,83 @@ resource "aws_lb_listener_rule" "this" {
   }
 
   dynamic "action" {
+    for_each = try(each.value.authentication.authenticate_cognito, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "authenticate-cognito"
+      order = 1
+
+      authenticate_cognito {
+        user_pool_arn                       = authentication.value.user_pool_arn
+        user_pool_client_id                 = authentication.value.user_pool_client_id
+        user_pool_domain                    = authentication.value.user_pool_domain
+        authentication_request_extra_params = try(authentication.value.authentication_request_extra_params, null)
+        on_unauthenticated_request          = try(authentication.value.on_unauthenticated_request, null)
+        scope                               = try(authentication.value.scope, null)
+        session_cookie_name                 = try(authentication.value.session_cookie_name, null)
+        session_timeout                     = try(authentication.value.session_timeout, null)
+      }
+    }
+  }
+
+  dynamic "action" {
+    for_each = try(each.value.authentication.authenticate_oidc, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "authenticate-oidc"
+      order = 1
+
+      authenticate_oidc {
+        authorization_endpoint              = authentication.value.authorization_endpoint
+        client_id                           = authentication.value.client_id
+        client_secret                       = var.oidc_client_secrets[authentication.value.client_secret_key]
+        issuer                              = authentication.value.issuer
+        token_endpoint                      = authentication.value.token_endpoint
+        user_info_endpoint                  = authentication.value.user_info_endpoint
+        authentication_request_extra_params = try(authentication.value.authentication_request_extra_params, null)
+        on_unauthenticated_request          = try(authentication.value.on_unauthenticated_request, null)
+        scope                               = try(authentication.value.scope, null)
+        session_cookie_name                 = try(authentication.value.session_cookie_name, null)
+        session_timeout                     = try(authentication.value.session_timeout, null)
+      }
+    }
+  }
+
+  dynamic "action" {
+    for_each = try(each.value.authentication.jwt_validation, null)[*]
+    iterator = authentication
+
+    content {
+      type  = "jwt-validation"
+      order = 1
+
+      jwt_validation {
+        issuer        = authentication.value.issuer
+        jwks_endpoint = authentication.value.jwks_endpoint
+
+        dynamic "additional_claim" {
+          for_each = try(authentication.value.additional_claims, [])
+          content {
+            name   = additional_claim.value.name
+            format = additional_claim.value.format
+            values = additional_claim.value.values
+          }
+        }
+      }
+    }
+  }
+
+  dynamic "action" {
     for_each = (each.value.action_type == "FORWARD"
       ? [each.value.action_parameters]
       : []
     )
 
     content {
-      type = "forward"
+      order = try(each.value.authentication, null) != null ? 2 : null
+      type  = "forward"
 
       target_group_arn = action.value.target_group
     }
@@ -365,7 +435,8 @@ resource "aws_lb_listener_rule" "this" {
     )
 
     content {
-      type = "forward"
+      order = try(each.value.authentication, null) != null ? 2 : null
+      type  = "forward"
 
       forward {
         dynamic "target_group" {
@@ -395,7 +466,8 @@ resource "aws_lb_listener_rule" "this" {
     )
 
     content {
-      type = "fixed-response"
+      order = try(each.value.authentication, null) != null ? 2 : null
+      type  = "fixed-response"
 
       fixed_response {
         status_code  = try(action.value.status_code, 503)
@@ -412,7 +484,8 @@ resource "aws_lb_listener_rule" "this" {
     )
 
     content {
-      type = "redirect"
+      order = try(each.value.authentication, null) != null ? 2 : null
+      type  = "redirect"
 
       redirect {
         status_code = "HTTP_301"
@@ -432,7 +505,8 @@ resource "aws_lb_listener_rule" "this" {
     )
 
     content {
-      type = "redirect"
+      order = try(each.value.authentication, null) != null ? 2 : null
+      type  = "redirect"
 
       redirect {
         status_code = "HTTP_302"
