@@ -107,7 +107,7 @@ variable "on_deregistration" {
 
 variable "on_unhealthy" {
   description = <<EOF
-  (Optional) A configuration for how Network Load Balancer handles existing connections on target unhealthy events. Only supported for `TCP` and `TLS`. `on_unhealthy` as defined below.
+  (Optional) The configuration for existing connections to unhealthy targets. Only supported for `TCP` and `TLS`. `on_unhealthy` block as defined below.
     (Optional) `connection_termination_enabled` - Whether to terminate connections to unhealthy targets. If `false`, maintains existing connections to unhealthy targets. No new connections are accepted. Required if the load balancer has ARC zonal shift integration enabled and cross-zone load balancing is applied. Defaults to `true`.
     (Optional) `draining_interval` - A grace period to maintain unhealthy targets in an unhealthy draining state. This state protects targets from automatic deregistration enforced on unhealthy targets if the target group is associated with an Auto Scaling group, or Elastic Container Service. Valid values are `0` to `360000`. Defaults to `0`.
   EOF
