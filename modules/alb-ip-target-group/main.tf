@@ -182,7 +182,7 @@ resource "aws_lb_target_group_attachment" "this" {
         ? can(regex("^[a-z0-9-]+-[0-9]+[a-z]$", each.value.availability_zone))
         : each.value.availability_zone == null
       )
-      error_message = "Provide an Availability Zone name only for external IP targets with cross-zone load balancing disabled. Omit `availability_zone` for all other targets."
+      error_message = "Set `availability_zone` to a zone name only for external IP targets with cross-zone load balancing disabled."
     }
   }
 }

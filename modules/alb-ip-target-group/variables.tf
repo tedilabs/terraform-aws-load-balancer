@@ -76,7 +76,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Optional) `key` - Unique Terraform attachment key known during planning. Defaults to `ip_address`. Set it when the target is created in the same plan. Changing an existing key changes its state address, so move the attachment state before applying.
     (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
-    (Optional) `availability_zone` - Availability Zone name (for example, `us-east-1a`) required for an IP outside the VPC when `load_balancing.cross_zone_strategy` is `DISABLED`. Omit for IPs in the VPC and for groups with cross-zone load balancing enabled or inherited.
+    (Optional) `availability_zone` - The name of the Availability Zone (for example, `us-east-1a`). Required only for targets outside the VPC when `load_balancing.cross_zone_strategy` is `DISABLED`. Deregister external targets using `all` before disabling cross-zone load balancing.
     (Optional) `port` - The port on which targets receive traffic.
   EOF
   type = set(object({

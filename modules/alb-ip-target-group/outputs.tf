@@ -59,7 +59,7 @@ output "protocol_version" {
 }
 
 output "targets" {
-  description = "A set of targets in the target group."
+  description = "A list of registered IP targets with their ports and Availability Zones. `is_external` indicates whether the IP address is outside the VPC."
   value = [
     for key, target in aws_lb_target_group_attachment.this : {
       ip_address        = target.target_id
