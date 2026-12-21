@@ -48,6 +48,11 @@ output "ip_address_type" {
   value       = upper(aws_lb.this.ip_address_type)
 }
 
+output "ipv6_source_nat_prefix_enabled" {
+  description = "Whether the load balancer uses an IPv6 prefix from each subnet for source NAT."
+  value       = aws_lb.this.enable_prefix_for_ipv6_source_nat == "on"
+}
+
 output "availability_zone_ids" {
   description = "A list of the Availability Zone IDs which are used by the load balancer."
   value       = local.availability_zone_ids
