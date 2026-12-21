@@ -63,7 +63,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Optional) `key` - The unique Terraform attachment key. Defaults to `instance`. Specify a key if `instance` is unknown at plan time. Changing the key changes the resource address.
     (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `nlb-ip-target-group` module for Amazon ECS services that use the `awsvpc` network mode.
-    (Optional) `port` - The port on which targets receive traffic.
+    (Optional) `port` - The port on which the target receives traffic. Defaults to the target group port. Use a distinct `key` for each additional port on the same target.
     (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
   EOF
   type = set(object({
@@ -82,6 +82,13 @@ variable "targets" {
       if contains(["QUIC", "TCP_QUIC"], var.protocol)
     ])
     error_message = "The `quic_server` value is required when the target group protocol is `QUIC` or `TCP_QUIC`."
+  }
+
+  validation {
+    condition = length(distinct([
+      for target in var.targets : jsonencode([target.instance, coalesce(target.port, var.port)])
+    ])) == length(var.targets)
+    error_message = "Each target and port combination must be unique, even when using different attachment keys."
   }
 }
 
