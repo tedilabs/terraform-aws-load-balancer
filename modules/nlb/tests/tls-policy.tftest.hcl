@@ -38,15 +38,21 @@ run "inherited_and_explicit_policies" {
     network_mapping = { use1-az1 = { subnet = "subnet-0123456789abcdef0" } }
     listeners = [
       {
-        port         = 443
-        protocol     = "TLS"
-        target_group = run.standalone_listener.default_action.forward.target_group.arn
-        tls          = { certificate = run.standalone_listener.tls.certificate }
+        port                = 443
+        protocol            = "TLS"
+        default_action_type = "FORWARD"
+        default_action_parameters = {
+          target_group = run.standalone_listener.default_action.forward.target_group.arn
+        }
+        tls = { certificate = run.standalone_listener.tls.certificate }
       },
       {
-        port         = 8443
-        protocol     = "TLS"
-        target_group = run.standalone_listener.default_action.forward.target_group.arn
+        port                = 8443
+        protocol            = "TLS"
+        default_action_type = "FORWARD"
+        default_action_parameters = {
+          target_group = run.standalone_listener.default_action.forward.target_group.arn
+        }
         tls = {
           certificate     = run.standalone_listener.tls.certificate
           security_policy = "ELBSecurityPolicy-TLS13-1-2-2021-06"

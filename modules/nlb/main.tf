@@ -182,10 +182,8 @@ module "listener" {
   }
 
   ## Actions
-  default_action_type = "FORWARD"
-  default_action_parameters = {
-    target_group = each.value.target_group
-  }
+  default_action_type       = each.value.default_action_type
+  default_action_parameters = each.value.default_action_parameters
 
   resource_group = {
     enabled = false

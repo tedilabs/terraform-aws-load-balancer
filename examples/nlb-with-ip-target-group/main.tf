@@ -44,9 +44,12 @@ module "nlb" {
   deletion_protection_enabled       = false
 
   listeners = [{
-    port         = 80
-    protocol     = "TCP"
-    target_group = module.target_group.arn
+    port                = 80
+    protocol            = "TCP"
+    default_action_type = "FORWARD"
+    default_action_parameters = {
+      target_group = module.target_group.arn
+    }
   }]
 
   ## Access Log
