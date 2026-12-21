@@ -34,7 +34,7 @@ variable "targets" {
 }
 
 variable "permission_timeouts" {
-  description = "(Optional) Timeouts for creating, reading and deleting the Lambda invocation permission. Each operation defaults to `5m`."
+  description = "(Optional) How long to wait for the Lambda invocation permission to be created, read or deleted. Defaults to `5m` for each operation."
   type = object({
     create = optional(string, "5m")
     read   = optional(string, "5m")
