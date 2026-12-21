@@ -98,6 +98,17 @@ resource "aws_lb" "this" {
     }
   }
 
+  dynamic "connection_logs" {
+    for_each = var.connection_log.enabled ? [var.connection_log] : []
+    iterator = log
+
+    content {
+      enabled = log.value.enabled
+      bucket  = log.value.s3_bucket.name
+      prefix  = log.value.s3_bucket.key_prefix
+    }
+  }
+
 
   ## Attributes
   desync_mitigation_mode           = lower(var.desync_mitigation_mode)
