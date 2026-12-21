@@ -19,7 +19,7 @@ variable "name" {
 variable "targets" {
   description = <<EOF
   (Optional) A list of targets to add to the target group. The Lambda target group is limited to a single Lambda function target. The load balancer starts routing requests to a newly registered target as soon as the registration process completes and the target passes the initial health checks (if enabled). Each value of `targets` block as defined below.
-    (Required) `lambda_function` - The Amazon Resource Name (ARN) of the target Lambda. An unqualified ARN invokes the latest unpublished version. Append an alias (for example, `:live`) or a published version (for example, `:3`) to scope both the registration and the invocation permission to that qualifier.
+    (Required) `lambda_function` - The ARN of the Lambda function. Append an alias (for example, `:live`) or version (for example, `:3`) to scope the target and invocation permission. An unqualified ARN invokes `$LATEST`.
   EOF
   type = set(object({
     lambda_function = string

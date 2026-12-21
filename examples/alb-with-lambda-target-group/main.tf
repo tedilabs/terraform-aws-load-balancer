@@ -15,10 +15,6 @@ data "aws_subnet" "default" {
 }
 
 
-###################################################
-# Application Load Balancer
-###################################################
-
 module "alb" {
   source = "../../modules/alb"
 
@@ -49,10 +45,6 @@ module "alb" {
   }]
 }
 
-
-###################################################
-# Lambda Target Group for Application Load Balancer
-###################################################
 
 module "target_group" {
   source = "../../modules/alb-lambda-target-group"
