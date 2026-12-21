@@ -221,7 +221,7 @@ variable "waf" {
 }
 
 variable "client_keep_alive" {
-  description = "(Optional) The maximum duration of an HTTP client connection to the load balancer, in seconds. Valid values are `60` to `604800`. Defaults to `3600`."
+  description = "(Optional) The maximum number of seconds to keep an HTTP client connection open. Valid values are `60` to `604800`. Defaults to `3600`."
   type        = number
   default     = 3600
   nullable    = false
