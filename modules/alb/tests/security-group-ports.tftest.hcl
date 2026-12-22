@@ -4,9 +4,19 @@ mock_provider "aws" {
   }
   mock_data "aws_subnet" {
     defaults = {
-      vpc_id            = "vpc-0123456789abcdef0"
-      availability_zone = "us-east-1a"
+      vpc_id               = "vpc-0123456789abcdef0"
+      availability_zone    = "us-east-1a"
+      availability_zone_id = "use1-az1"
     }
+  }
+}
+
+override_data {
+  target = data.aws_subnet.this["use1-az2"]
+  values = {
+    vpc_id               = "vpc-0123456789abcdef0"
+    availability_zone    = "us-east-1b"
+    availability_zone_id = "use1-az2"
   }
 }
 

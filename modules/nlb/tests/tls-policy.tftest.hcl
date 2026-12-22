@@ -3,7 +3,7 @@ mock_provider "aws" {
     defaults = { zone_ids = ["use1-az1"] }
   }
   mock_data "aws_subnet" {
-    defaults = { vpc_id = "vpc-0123456789abcdef0" }
+    defaults = { vpc_id = "vpc-0123456789abcdef0", availability_zone_id = "use1-az1" }
   }
 }
 

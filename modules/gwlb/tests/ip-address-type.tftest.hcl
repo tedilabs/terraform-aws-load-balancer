@@ -4,8 +4,9 @@ mock_provider "aws" {
   }
   mock_data "aws_subnet" {
     defaults = {
-      cidr_block      = "10.0.0.0/24"
-      ipv6_cidr_block = "2001:db8:1::/64"
+      availability_zone_id = "use1-az1"
+      cidr_block           = "10.0.0.0/24"
+      ipv6_cidr_block      = "2001:db8:1::/64"
     }
   }
 }
