@@ -33,6 +33,17 @@ variable "targets" {
   }
 }
 
+variable "permission_timeouts" {
+  description = "(Optional) How long to wait for the Lambda invocation permission to be created, read or deleted. Defaults to `5m` for each operation."
+  type = object({
+    create = optional(string, "5m")
+    read   = optional(string, "5m")
+    delete = optional(string, "5m")
+  })
+  default  = {}
+  nullable = false
+}
+
 variable "multi_value_headers_enabled" {
   description = "(Optional) Indicates whether the request and response headers that are exchanged between the load balancer and the Lambda function include arrays of values or strings. Defaults to `false`. If the value is false and the request contains a duplicate header field name or query parameter key, the load balancer uses the last value sent by the client."
   type        = bool
