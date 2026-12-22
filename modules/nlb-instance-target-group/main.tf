@@ -86,10 +86,7 @@ resource "aws_lb_target_group" "this" {
 
   preserve_client_ip = (contains(["UDP", "TCP_UDP", "QUIC", "TCP_QUIC"], var.protocol)
     ? true
-    : (contains(["TCP", "TLS"], var.protocol)
-      ? coalesce(var.preserve_client_ip, false)
-      : coalesce(var.preserve_client_ip, true)
-    )
+    : coalesce(var.preserve_client_ip, true)
   )
   proxy_protocol_v2 = (contains(["QUIC"], var.protocol)
     ? false
