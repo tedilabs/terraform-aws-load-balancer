@@ -214,11 +214,13 @@ variable "waf" {
   description = <<EOF
   (Optional) The WAF configuration for the load balancer. `waf` as defined below.
     (Optional) `web_acl` - The ARN of the regional WAFv2 Web ACL to associate with the load balancer. The Web ACL must be in the same region as the load balancer. If omitted, no association is managed.
+    (Optional) `association_create_timeout` - How long to wait for the Web ACL association to be created. Defaults to `5m`.
     (Optional) `fail_open_enabled` - Whether to allow the load balancer to route requests to targets if it is unable to forward the request to AWS WAF. Defaults to `false`.
   EOF
   type = object({
-    web_acl           = optional(string)
-    fail_open_enabled = optional(bool, false)
+    web_acl                    = optional(string)
+    association_create_timeout = optional(string)
+    fail_open_enabled          = optional(bool, false)
   })
   default  = {}
   nullable = false
