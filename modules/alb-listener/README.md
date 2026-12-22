@@ -66,7 +66,7 @@ This module creates following resources.
 | <a name="output_id"></a> [id](#output\_id) | The ID of the listener. |
 | <a name="output_mtls"></a> [mtls](#output\_mtls) | The mTLS configurations of the listener. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the listener. |
-| <a name="output_overwrite_response_headers"></a> [overwrite\_response\_headers](#output\_overwrite\_response\_headers) | The overwrite response headers of the listener. |
+| <a name="output_overwrite_response_headers"></a> [overwrite\_response\_headers](#output\_overwrite\_response\_headers) | The response headers overwritten by the listener. `cors.allow_origins` is a deprecated alias for `cors.allow_origin` until the next major release. |
 | <a name="output_port"></a> [port](#output\_port) | The port number on which the listener of load balancer is listening. |
 | <a name="output_protocol"></a> [protocol](#output\_protocol) | The protocol for connections of the listener. |
 | <a name="output_region"></a> [region](#output\_region) | The AWS region this module resources resides in. |
