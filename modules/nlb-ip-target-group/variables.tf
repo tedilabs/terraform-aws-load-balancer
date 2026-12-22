@@ -31,6 +31,10 @@ variable "ip_address_type" {
     condition     = contains(["IPV4", "IPV6"], var.ip_address_type)
     error_message = "Valid values are `IPV4` or `IPV6`."
   }
+  validation {
+    condition     = !contains(["QUIC", "TCP_QUIC"], var.protocol) || var.ip_address_type == "IPV4"
+    error_message = "QUIC and TCP_QUIC require an IPv4 target group."
+  }
 }
 
 variable "port" {
@@ -63,7 +67,7 @@ variable "targets" {
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
     (Required) `ip_address` - Specify IP addresses from the subnets of the virtual private cloud (VPC) for the target group, the RFC 1918 range (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and the RFC 6598 range (100.64.0.0/10). You can't specify publicly routable IP addresses. Support also IPv6 addresses.
     (Optional) `port` - The port on which targets receive traffic.
-    (Optional) `quic_server` - The ID of the QUIC server for the targets. Required when the target group protocol is `QUIC` or `TCP_QUIC`. The value must be unique at the listener level.
+    (Optional) `quic_server` - The QUIC server ID. Required for `QUIC` and `TCP_QUIC` only. Specify `0x` followed by 16 lowercase hexadecimal digits. The ID must be unique across all target groups on the listener.
   EOF
   type = set(object({
     ip_address  = string
@@ -75,11 +79,18 @@ variable "targets" {
 
   validation {
     condition = alltrue([
-      for target in var.targets :
-      target.quic_server != null
-      if contains(["QUIC", "TCP_QUIC"], var.protocol)
+      for target in var.targets : (contains(["QUIC", "TCP_QUIC"], var.protocol)
+        ? can(regex("^0x[0-9a-f]{16}$", target.quic_server))
+        : target.quic_server == null
+      )
     ])
-    error_message = "The `quic_server` value is required when the target group protocol is `QUIC` or `TCP_QUIC`."
+    error_message = "Set `quic_server` to 0x followed by 16 lowercase hexadecimal digits for QUIC and TCP_QUIC. Omit it for all other protocols."
+  }
+  validation {
+    condition = !contains(["QUIC", "TCP_QUIC"], var.protocol) || length(distinct([
+      for target in var.targets : target.quic_server
+    ])) == length(var.targets)
+    error_message = "Each QUIC target must have a unique `quic_server` ID."
   }
 }
 
@@ -107,19 +118,26 @@ variable "on_deregistration" {
 
 variable "on_unhealthy" {
   description = <<EOF
-  (Optional) A configuration for how Network Load Balancer handles existing connections on target unhealthy events. `on_unhealthy` as defined below.
+  (Optional) The configuration for existing connections to unhealthy targets. Only supported for `TCP` and `TLS`. `on_unhealthy` block as defined below.
     (Optional) `connection_termination_enabled` - Whether to terminate connections to unhealthy targets. If `false`, maintains existing connections to unhealthy targets. No new connections are accepted. Required if the load balancer has ARC zonal shift integration enabled and cross-zone load balancing is applied. Defaults to `true`.
     (Optional) `draining_interval` - A grace period to maintain unhealthy targets in an unhealthy draining state. This state protects targets from automatic deregistration enforced on unhealthy targets if the target group is associated with an Auto Scaling group, or Elastic Container Service. Valid values are `0` to `360000`. Defaults to `0`.
   EOF
   type = object({
-    connection_termination_enabled = optional(bool, true)
-    draining_interval              = optional(number, 0)
+    connection_termination_enabled = optional(bool)
+    draining_interval              = optional(number)
   })
   default  = {}
   nullable = false
 
   validation {
-    condition = alltrue([
+    condition = contains(["TCP", "TLS"], var.protocol) || alltrue([
+      var.on_unhealthy.connection_termination_enabled == null,
+      var.on_unhealthy.draining_interval == null,
+    ])
+    error_message = "`on_unhealthy` settings are supported only for TCP and TLS target groups."
+  }
+  validation {
+    condition = var.on_unhealthy.draining_interval == null || alltrue([
       var.on_unhealthy.draining_interval >= 0,
       var.on_unhealthy.draining_interval <= 360000,
     ])
