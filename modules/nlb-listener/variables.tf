@@ -118,13 +118,17 @@ variable "default_action_parameters" {
 }
 
 variable "tcp_idle_timeout" {
-  description = "(Optional) The number of seconds before the listener determines that the TCP connection is idle and closes it. Only applied when `protocol` is `TCP` or `TCP_UDP`. Valid values are `60` to `6000`. Defaults to `350`."
+  description = "(Optional) The number of seconds before the listener determines that the TCP connection is idle and closes it. Only valid when `protocol` is `TCP`. Valid values are `60` to `6000`. Defaults to `350`."
   type        = number
-  default     = 350
-  nullable    = false
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = var.tcp_idle_timeout >= 60 && var.tcp_idle_timeout <= 6000
+    condition     = var.tcp_idle_timeout == null || var.protocol == "TCP"
+    error_message = "`tcp_idle_timeout` is only valid when `protocol` is `TCP`."
+  }
+  validation {
+    condition     = var.tcp_idle_timeout == null || (var.tcp_idle_timeout >= 60 && var.tcp_idle_timeout <= 6000)
     error_message = "Valid values for `tcp_idle_timeout` are between `60` and `6000`."
   }
 }
