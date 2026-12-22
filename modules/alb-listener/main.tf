@@ -52,9 +52,9 @@ resource "aws_lb_listener" "this" {
 
     content {
       mode                             = lower(mtls.value.mode)
-      trust_store_arn                  = mtls.value.trust_store
-      ignore_client_certificate_expiry = mtls.value.ignore_client_certificate_expiry
-      advertise_trust_store_ca_names   = mtls.value.advertise_trust_store_ca_names ? "on" : "off"
+      trust_store_arn                  = mtls.value.mode == "VERIFY" ? mtls.value.trust_store : null
+      ignore_client_certificate_expiry = mtls.value.mode == "VERIFY" ? mtls.value.ignore_client_certificate_expiry : null
+      advertise_trust_store_ca_names   = mtls.value.mode == "VERIFY" ? (mtls.value.advertise_trust_store_ca_names ? "on" : "off") : null
     }
   }
 
