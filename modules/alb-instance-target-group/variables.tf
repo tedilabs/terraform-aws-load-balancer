@@ -105,7 +105,7 @@ variable "load_balancing" {
     (Optional) `cross_zone_strategy` - Determines how the load balancer routes requests across the Availability Zones. Valid values are `ENABLED`, `DISABLED` or `INHERIT`. Defaults to `INHERIT` (Use load balancer configuration).
     (Optional) `slow_start_duration` - The amount time for a newly registered targets to warm up before the load balancer sends them a full share of requests. During this period, targets receives an increasing share of requests until it reaches its fair share. Requires `30` to `900` seconds to enable, or `0` seconds to disable. Not compatible with the Least outstanding requests and Weighted random routing algorithms. Defaults to `0`.
     (Optional) `stickiness` - A stickiness configuration for the target group. `stickiness` block as defined below.
-       (Optional) `enabled` - Whether to enable the type of stickiness associated with this target group. If enabled, the load balancer binds a client’s session to a specific instance within the target group. Defaults to `false`.
+       (Optional) `enabled` - Whether to enable sticky sessions. Requires cross-zone load balancing and is incompatible with `WEIGHTED_RANDOM`. Defaults to `false`.
        (Optional) `type` - The type of sticky sessions. Valid values are `LB_COOKIE` or `APP_COOKIE`. Defaults to `LB_COOKIE`.
        (Optional) `duration` - The time period, in seconds, during which requests from a client should be routed to the same target. After this time period expires, the load balancer-generated cookie is considered stale. Valid values are from `1` to `604800` (1 week). Defaults to `86400` (1 day).
        (Optional) `cookie` - The name of the application based cookie. `AWSALB`, `AWSALBAPP`, and `AWSALBTG` prefixes are reserved and cannot be used. Only needed when `type` is `APP_COOKIE`.
@@ -153,6 +153,14 @@ variable "load_balancing" {
       var.load_balancing.slow_start_duration <= 900 && var.load_balancing.slow_start_duration >= 30
     ])
     error_message = "Valid value for `slow_start_duration` is 0 to disable, or from 30 to 900 to enable."
+  }
+  validation {
+    condition     = !var.load_balancing.stickiness.enabled || var.load_balancing.algorithm != "WEIGHTED_RANDOM"
+    error_message = "Sticky sessions are incompatible with the `WEIGHTED_RANDOM` algorithm."
+  }
+  validation {
+    condition     = !var.load_balancing.stickiness.enabled || var.load_balancing.cross_zone_strategy != "DISABLED"
+    error_message = "Sticky sessions require cross-zone load balancing."
   }
   validation {
     condition     = contains(["LB_COOKIE", "APP_COOKIE"], var.load_balancing.stickiness.type)
