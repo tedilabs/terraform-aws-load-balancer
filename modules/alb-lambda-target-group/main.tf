@@ -80,6 +80,11 @@ resource "aws_lb_target_group" "this" {
 # Attachment for ALB Lambda Target Group
 ###################################################
 
+locals {
+  lambda_function  = one(var.targets[*].lambda_function)
+  lambda_qualifier = try(split(":", local.lambda_function)[7], null)
+}
+
 # INFO: Not supported attributes
 # - `quic_server_id`
 # - `port`
@@ -90,8 +95,7 @@ resource "aws_lb_target_group_attachment" "this" {
 
   target_group_arn = aws_lb_target_group.this.arn
 
-  # TODO: divide function name and alias
-  target_id         = tolist(var.targets)[0].lambda_function
+  target_id         = local.lambda_function
   availability_zone = "all"
 
   depends_on = [
@@ -109,7 +113,11 @@ resource "aws_lambda_permission" "this" {
 
   region = var.region
 
-  function_name = tolist(var.targets)[0].lambda_function
+  function_name = (local.lambda_qualifier != null
+    ? trimsuffix(local.lambda_function, ":${local.lambda_qualifier}")
+    : local.lambda_function
+  )
+  qualifier = local.lambda_qualifier
 
   statement_id_prefix = "AllowExecutionFromALB-"
   principal           = "elasticloadbalancing.amazonaws.com"
