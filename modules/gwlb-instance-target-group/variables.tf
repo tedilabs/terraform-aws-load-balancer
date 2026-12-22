@@ -25,9 +25,11 @@ variable "vpc_id" {
 variable "targets" {
   description = <<EOF
   (Optional) A set of targets to add to the target group. Each value of `targets` block as defined below.
+    (Optional) `key` - The unique Terraform attachment key. Defaults to `instance`. Specify a key if `instance` is unknown at plan time. Changing the key changes the resource address.
     (Required) `instance` - The ID of the target EC2 instance (for example, `i-0123456789abcdef0`). Use the `gwlb-ip-target-group` module to register an appliance by IP address.
   EOF
   type = set(object({
+    key      = optional(string)
     instance = string
   }))
   default  = []
