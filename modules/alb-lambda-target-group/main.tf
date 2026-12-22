@@ -114,5 +114,10 @@ resource "aws_lambda_permission" "this" {
   statement_id_prefix = "AllowExecutionFromALB-"
   principal           = "elasticloadbalancing.amazonaws.com"
   action              = "lambda:InvokeFunction"
+  source_account      = split(":", aws_lb_target_group.this.arn)[4]
   source_arn          = aws_lb_target_group.this.arn
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
