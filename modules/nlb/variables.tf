@@ -197,6 +197,13 @@ variable "cross_zone_load_balancing_enabled" {
   nullable    = false
 }
 
+variable "zonal_shift_enabled" {
+  description = "(Optional) Whether to enable zonal shift for the load balancer. Defaults to `false`."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "deletion_protection_enabled" {
   description = "(Optional) Indicates whether deletion of the load balancer via the AWS API will be protected. Defaults to `false`."
   type        = bool

@@ -97,6 +97,7 @@ output "attributes" {
     client_keep_alive                 = aws_lb.this.client_keep_alive
     cross_zone_load_balancing_enabled = aws_lb.this.enable_cross_zone_load_balancing
     desync_mitigation_mode            = upper(aws_lb.this.desync_mitigation_mode)
+    zonal_shift_enabled               = aws_lb.this.enable_zonal_shift
     deletion_protection_enabled       = aws_lb.this.enable_deletion_protection
     http2_enabled                     = aws_lb.this.enable_http2
     idle_timeout                      = aws_lb.this.idle_timeout
