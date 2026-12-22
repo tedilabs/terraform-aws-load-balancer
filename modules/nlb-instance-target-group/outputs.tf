@@ -54,12 +54,12 @@ output "protocol" {
 }
 
 output "targets" {
-  description = "A set of targets in the target group."
+  description = "A list of registered instances and their effective ports. Targets without a port override use the target group port."
   value = [
     for target in aws_lb_target_group_attachment.this : merge(
       {
         instance = target.target_id
-        port     = target.port
+        port     = coalesce(target.port, var.port)
       },
       (contains(["QUIC", "TCP_QUIC"], var.protocol)
         ? {
