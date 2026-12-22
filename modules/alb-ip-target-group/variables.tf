@@ -238,10 +238,10 @@ variable "unhealthy_state_routing_condition" {
   }
   validation {
     condition = alltrue([
-      var.dns_failover_condition.min_healthy_targets.count >= var.unhealthy_state_routing_condition.min_healthy_targets.count,
-      var.dns_failover_condition.min_healthy_targets.percentage >= var.unhealthy_state_routing_condition.min_healthy_targets.percentage,
+      var.dns_failover_condition.min_healthy_targets.count == 0 || var.dns_failover_condition.min_healthy_targets.count >= var.unhealthy_state_routing_condition.min_healthy_targets.count,
+      var.dns_failover_condition.min_healthy_targets.percentage == 0 || var.dns_failover_condition.min_healthy_targets.percentage >= var.unhealthy_state_routing_condition.min_healthy_targets.percentage,
     ])
-    error_message = "The `unhealthy_state_routing_condition` requirements should be less than or equal to the `dns_failover_condition` requirements."
+    error_message = "Each enabled DNS failover threshold must be greater than or equal to the corresponding unhealthy state routing threshold."
   }
 }
 
