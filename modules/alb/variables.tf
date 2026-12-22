@@ -24,14 +24,22 @@ variable "is_public" {
 }
 
 variable "ip_address_type" {
-  description = "(Optional) The type of IP addresses used by the subnets for your load balancer. The possible values are `IPV4` and `DUALSTACK`."
+  description = "(Optional) The type of IP addresses used by the subnets for your load balancer. The possible values are `IPV4`, `DUALSTACK` and `DUALSTACK_WITHOUT_PUBLIC_IPV4`. `DUALSTACK_WITHOUT_PUBLIC_IPV4` requires `is_public` to be `true` and IPv6-enabled subnets. Defaults to `IPV4`."
   type        = string
   default     = "IPV4"
   nullable    = false
 
   validation {
-    condition     = contains(["IPV4", "DUALSTACK"], var.ip_address_type)
-    error_message = "The possible values are `IPV4` and `DUALSTACK`."
+    condition     = contains(["IPV4", "DUALSTACK", "DUALSTACK_WITHOUT_PUBLIC_IPV4"], var.ip_address_type)
+    error_message = "The possible values are `IPV4`, `DUALSTACK` and `DUALSTACK_WITHOUT_PUBLIC_IPV4`."
+  }
+
+  validation {
+    condition = var.ip_address_type != "DUALSTACK_WITHOUT_PUBLIC_IPV4" || (
+      var.is_public &&
+      alltrue([for subnet in data.aws_subnet.this : try(length(subnet.ipv6_cidr_block), 0) > 0])
+    )
+    error_message = "`DUALSTACK_WITHOUT_PUBLIC_IPV4` requires `is_public` to be `true` and an IPv6 CIDR block on every subnet."
   }
 }
 

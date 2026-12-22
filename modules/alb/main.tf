@@ -71,7 +71,7 @@ resource "aws_lb" "this" {
 
   load_balancer_type = lower(local.load_balancer_type)
   internal           = !var.is_public
-  ip_address_type    = lower(var.ip_address_type)
+  ip_address_type    = replace(lower(var.ip_address_type), "_", "-")
 
   dynamic "subnet_mapping" {
     for_each = local.enabled_network_mapping

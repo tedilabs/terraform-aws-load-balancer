@@ -45,7 +45,7 @@ output "is_public" {
 
 output "ip_address_type" {
   description = "The type of IP addresses used by the subnets for your load balancer."
-  value       = upper(aws_lb.this.ip_address_type)
+  value       = replace(upper(aws_lb.this.ip_address_type), "-", "_")
 }
 
 output "availability_zone_ids" {
