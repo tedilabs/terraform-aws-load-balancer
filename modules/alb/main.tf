@@ -81,6 +81,14 @@ resource "aws_lb" "this" {
     }
   }
 
+  dynamic "ipam_pools" {
+    for_each = var.ipv4_ipam_pool_id[*]
+
+    content {
+      ipv4_ipam_pool_id = ipam_pools.value
+    }
+  }
+
 
   ## Access Control
   security_groups = local.security_groups

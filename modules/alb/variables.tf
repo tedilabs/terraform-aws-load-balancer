@@ -40,6 +40,22 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "ipv4_ipam_pool_id" {
+  description = "(Optional) The ID of the IPv4 IPAM pool. Only valid when `is_public` is `true` and `ip_address_type` is `IPV4` or `DUALSTACK`. Changing the pool can terminate existing connections."
+  type        = string
+  default     = null
+  nullable    = true
+
+  validation {
+    condition = var.ipv4_ipam_pool_id == null ? true : (
+      trimspace(var.ipv4_ipam_pool_id) != "" &&
+      var.is_public &&
+      contains(["IPV4", "DUALSTACK"], var.ip_address_type)
+    )
+    error_message = "Specify a nonempty `ipv4_ipam_pool_id` only for a public load balancer with `IPV4` or `DUALSTACK`."
+  }
+}
+
 variable "network_mapping" {
   description = <<EOF
   (Required) The configuration for the subnets and IP addresses of the load balancer. Select one subnet per Availability Zone. You can add, change, or remove subnets as long as at least two Availability Zones remain enabled. A single subnet is supported in a Local Zone or on an Outpost. The load balancer routes traffic only to targets in the selected Availability Zones. Each key of `network_mapping` is an Availability Zone ID, such as `apne2-az1` or `use1-az1`. Each value of `network_mapping` block as defined below.
