@@ -68,7 +68,7 @@ output "attributes" {
     load_balancing = {
       cross_zone_strategy = "INHERIT"
       stickiness = {
-        enabled = aws_lb_target_group.this.stickiness[0].enabled
+        enabled = length(aws_lb_target_group.this.stickiness) > 0 ? aws_lb_target_group.this.stickiness[0].enabled : false
       }
     }
     preserve_client_ip = true
